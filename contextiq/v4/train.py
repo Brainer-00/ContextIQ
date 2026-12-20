@@ -1,6 +1,8 @@
 """Train and lock identical-data MLP/CNN comparisons on DBpedia entity abstracts."""
 import argparse
 import json
+import locale
+import codecs
 import time
 from pathlib import Path
 
@@ -14,7 +16,9 @@ ARCHITECTURES = ("mlp", "cnn")
 
 
 def write_json(path, value):
-    path.write_text(json.dumps(value, indent=2, allow_nan=False), encoding="utf-8")
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(value, indent=2, allow_nan=False), encoding="utf-8")
+    temporary.replace(path)
 
 
 def external_requests(cache, split, seed=2026, count=500):
@@ -48,7 +52,13 @@ def predict_batches(model, texts, batch=256):
                            for i in range(0, len(texts), batch)])
 
 
+def require_utf8():
+    if codecs.lookup(locale.getpreferredencoding(False)).name != "utf-8":
+        raise SystemExit("The Keras vocabulary requires UTF-8. Restart with python -X utf8 -m contextiq.v4.train ...")
+
+
 def train(output, cache, clinc_cache, seed=42, per_class=4000, val_per_class=500, epochs=8, batch=256):
+    require_utf8()
     import tensorflow as tf
     import keras
     from contextiq.models import export_model

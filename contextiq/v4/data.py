@@ -3,7 +3,6 @@ import csv
 import hashlib
 import io
 import json
-import re
 import string
 import tarfile
 from collections import Counter

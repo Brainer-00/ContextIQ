@@ -2,11 +2,13 @@ import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
 from contextiq.v4.data import key, LABELS, LENGTH, DIM
-from contextiq.v4.policy import choose, decisions, measure
+from contextiq.v4.policy import agreement, choose, decisions, measure, review_non_descriptions, selective_metrics
+from contextiq.v4.train import require_utf8
 
 
 class V4Tests(unittest.TestCase):
@@ -19,6 +21,34 @@ class V4Tests(unittest.TestCase):
         self.assertEqual(len(LABELS), 14)
         self.assertEqual(LABELS[0], "Company")
         self.assertEqual(LABELS[-1], "Written Work")
+
+    def test_agreement_requires_two_accepted_equal_labels(self):
+        first = np.array([0, 1, -1, 2, 3])
+        second = np.array([0, -1, 1, 3, 3])
+        chosen = agreement(first, second)
+        self.assertEqual(chosen.tolist(), [0, -1, -1, -1, 3])
+        stats = selective_metrics(np.array([0, 1, 1, 2, 2]), chosen, np.array([-1, 0]))
+        self.assertEqual(stats["wrong_accepted_known"], 1)
+        self.assertEqual(stats["wrong_accepted_unknown"], 1)
+        self.assertEqual(stats["coverage"], .4)
+
+    def test_question_form_is_reviewed(self):
+        texts = ["What is an album?", "A studio album contains eight songs.", "12345", "Where？"]
+        self.assertEqual(review_non_descriptions([11, 11, 0, 3], texts).tolist(), [-1, 11, -1, -1])
+
+    def test_invalid_scores_and_policy_fail_closed(self):
+        for invalid in ([[float("nan"), .5]], [[.9, .9]], [[-.1, 1.1]]):
+            with self.assertRaises(ValueError):
+                decisions(invalid, {"score": .9, "margin": 0})
+        with self.assertRaises(ValueError):
+            decisions([[.9, .1]], {"score": -1, "margin": 0})
+
+    def test_utf8_preflight(self):
+        with patch("contextiq.v4.train.locale.getpreferredencoding", return_value="cp1252"):
+            with self.assertRaisesRegex(SystemExit, "-X utf8"):
+                require_utf8()
+        with patch("contextiq.v4.train.locale.getpreferredencoding", return_value="UTF-8"):
+            require_utf8()
 
     def test_policy_reports_rejected_known_as_not_correct(self):
         scores=np.array([[.95,.05],[.51,.49],[.89,.11]])
@@ -42,7 +72,7 @@ class V4ModelTests(unittest.TestCase):
         from contextiq.models import export_model
         from contextiq.v4.models import build, vectorizer_for
 
-        raw=tf.constant(["a dog is an animal","a regional commuter train","a large flower"])
+        raw=tf.constant(["a dog is an animal","a regional commuter train","Łódź has a large flower"])
         vectorizer=vectorizer_for(raw)
         matrix=np.random.default_rng(42).normal(0,.05,(vectorizer.vocabulary_size(),DIM)).astype("float32")
         for architecture in ("mlp","cnn"):
