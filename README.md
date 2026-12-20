@@ -1,6 +1,19 @@
 # ContextIQ
 
-A deep learning comparison for banking customer intent recognition and text-based emotion classification. The same CNN and BiLSTM architectures are trained independently for each task. The application reports both predictions side by side, with an explicit review state when the models disagree or evidence is weak.
+A deep learning comparison for banking customer intent recognition and text-based emotion classification. The same CNN and BiLSTM architectures are trained independently for each task. The application reports both predictions side by side, with an explicit review state when the selected decision rules find insufficient evidence.
+
+## Repository layout
+
+| Folder | Purpose |
+| --- | --- |
+| `contextiq/` | Data preparation, CNN and BiLSTM definitions, training, evaluation and inference |
+| `ui/` | Local FastAPI application, assets, styles and charts |
+| `validation/` | Tests, challenge cases, optional scope filter fitting and benchmarking |
+| `notebooks/` | Colab training notebook |
+| `docs/` | Presentation and interface notes |
+| `runs/` | Local saved models and evaluation artifacts (not tracked in Git) |
+
+For the Deep Learning code walkthrough, start with `contextiq/models.py`, `contextiq/data.py` and `contextiq/train.py`. See [presentation checklist](docs/DEMO.md).
 
 ## Datasets
 
@@ -46,20 +59,20 @@ Use Python 3.13 (verified on Windows and Colab).
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s validation/tests -v
 ```
 
 After training, copy the generated `runs/seed42` directory into the local project and test both models:
 
 ```powershell
-.\.venv\Scripts\python.exe predict.py "My card payment was declined and I am frustrated"
+.\.venv\Scripts\python.exe -m contextiq.predict "My card payment was declined and I am frustrated"
 ```
 
 ## Command-line experiment
 
 ```bash
-python train.py --task both
-python train.py --task both --seed 43
+python -m contextiq.train --task both
+python -m contextiq.train --task both --seed 43
 ```
 
 Use `--task intent` or `--task emotion` to run one task at a time. The training script refuses to overwrite existing task directories. Use a fresh `--output` for retraining or changes to settings.
@@ -87,17 +100,17 @@ Install the UI dependencies separately; training and inference modules remain in
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r ui/requirements.txt
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s validation/tests -v
 .\.venv\Scripts\python.exe -m ui.app
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The app runs on the local machine only and does not transmit messages to external services. The first inference loads the four saved models; subsequent requests reuse them. No training or external AI API is required.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The app runs on the local machine only and does not transmit messages to external services. When launched from the command line, the server warms up the four saved models before serving requests; subsequent requests reuse them. No training or external AI API is required.
 
 The UI contains the message analyzer, model comparison, reliability analysis, training curves with restored checkpoint markers, dataset distributions and split checks, confusion matrices, per-class breakdowns, and architecture formulas. All experimental data is read from the saved run, not hardcoded. The service checks that class counts, reports, training histories, misclassification records and confusion-matrix accuracy agree with the saved metrics before showing them. Reliability panels match saved misclassification records by exact text and true class, and count high-score errors without implying that the scores are calibrated. Dataset examples are not returned by the experiment API.
 
 ## Prediction limitations
 
-The classifiers are closed-set models, not generative language models. They can still predict incorrect classes, including with high softmax scores. The decision layer is a conservative heuristic, not a calibrated classifier: banking intent requires a banking-related term, both models must agree, each leading score must be at least 0.70 and each leading-versus-runner-up margin at least 0.45. Each task also requires at least 60% of non-padding tokens to be recognized by its saved training vocabulary. The latter is an additional heuristic, not an English-language detector or calibrated confidence score. Otherwise the suggested class is withheld and the raw top-three scores are shown for review. The domain check is lexical and can miss valid messages or accept unrelated ones mentioning banking. Emotion predictions describe text patterns, have no neutral label, and are not a determination of a person's actual feelings. Inputs exceeding 48 whitespace-separated words or 2,000 characters are rejected rather than silently truncated. The analyzer normalizes whitespace before inference. Use this as an educational research tool, not automatic customer support routing or financial advice.
+The classifiers are closed-set models, not generative language models. They can still predict incorrect classes, including with high softmax scores. The original decision layer is a conservative heuristic, not a calibrated classifier: banking intent requires a banking-related term, both models must agree, each leading score must be at least 0.70 and each leading-versus-runner-up margin at least 0.45. Each task also requires at least 60% of non-padding tokens to be recognized by its saved training vocabulary. The latter is an additional heuristic, not an English-language detector or calibrated confidence score. Otherwise the suggested class is withheld and the raw top-three scores are shown for review. The original domain check is lexical and can miss valid messages or accept unrelated ones mentioning banking. The optional validation-selected scope policy described below refines this check. Emotion predictions describe text patterns, have no neutral label, and are not a determination of a person's actual feelings. Inputs exceeding 48 whitespace-separated words or 2,000 characters are rejected rather than silently truncated. The analyzer normalizes whitespace before inference. Use this as an educational research tool, not automatic customer support routing or financial advice.
 
 The original saved test metrics measure individual trained models, not the agreement-and-abstention rules. Supplemental review measurements are separate and appear only after running the benchmark. A single seed does not establish statistical superiority or generalization to new domains.
 
@@ -106,8 +119,8 @@ The original saved test metrics measure individual trained models, not the agree
 Run these from the project directory using the same virtual environment as the application:
 
 ```powershell
-python benchmark.py --scenarios-only
-python benchmark.py
+python -m validation.benchmark --scenarios-only
+python -m validation.benchmark --scope
 ```
 
 The first command tests a small, hand-written suite (including ambiguity, unrelated topics containing banking terms, typos and explicit emotion) using only local model files. The second additionally downloads the original datasets if needed, recreates the cleaned splits, checks label maps and class counts, compares test predictions against both saved confusion matrices, and measures the review layer on validation and test data. New training runs also verify exact split fingerprints. A legacy run without fingerprints cannot prove exact split identity. Different test confusion counts are reported with the recomputed accuracy, macro F1 and minimum count shift; the archived training metrics remain unchanged. Class label/count mismatches or available fingerprint mismatches still stop evaluation. The dashboard separates archived results from current inference results.
@@ -121,6 +134,22 @@ The resulting `scenario_results.json` and `review_results.json` are saved in the
 
 Keep thresholds fixed while evaluating on the test set. If tuning them, use validation data only, then evaluate on the held-out test split without further adjustment. The challenge suite is not a tuning target.
 
+## Strengthen the banking scope check
+
+The optional scope filter learns banking versus non-banking text using word and bigram features and logistic regression. It is an auxiliary binary filter, not a third intent or emotion model. It uses BANKING77 training messages as positives and selected non-banking topics from the [CLINC150 dataset](https://huggingface.co/datasets/clinc/clinc_oos) ([paper](https://aclanthology.org/D19-1131/)), using its `small` configuration. The selected 35 topics and split procedure are in `validation/scope_data.py`. The generic CLINC out-of-scope class is not used because some of those queries could be banking-related. Exact normalized overlaps are removed. Original neural weights and metrics are unchanged.
+
+```powershell
+python -m validation.calibrate
+python -m validation.benchmark --scope
+python -m validation.preflight
+```
+
+Calibration fits the binary filter on training splits, then searches fixed candidate score, margin and scope thresholds on validation splits only. It allows either consensus or a stricter CNN-led decision, with the two raw model outputs always visible. A candidate must achieve at least 97% suggested banking validation accuracy (and no worse than baseline), lose no more than three percentage points of banking coverage, and accept no more than 5% of the chosen non-banking validation examples (and no worse than baseline). If none qualifies, no policy file is changed. A selected policy is written to `runs/seed42/intent_policy.json`, bound to model and code hashes. A stale policy is rejected with a re-calibration instruction.
+
+Benchmarking is a separate step: the held-out banking and non-banking results report actual accuracy, coverage and false acceptance, comparing the original and selected policies on identical examples. Selection does not use test scores or the hand-written challenge suite. A passing validation gate is not a guarantee of held-out performance or arbitrary inputs; inspect the benchmark before demonstrating. Emotion inference is unchanged. The CLINC sample covers only the included topics, not all possible out-of-scope texts.
+
+After generating the policy and benchmark, the interface uses local files and does not download either dataset for inference. Run the application again after changing any artifacts. See [the demo checklist](docs/DEMO.md).
+
 ## Is more training needed?
 
 The preserved experiment has early-stopped checkpoints for all four models. Additional epochs with the same configuration are unlikely to resolve the observed validation-loss increases. CNN led both tasks in macro F1, but this is one seed.
@@ -128,8 +157,8 @@ The preserved experiment has early-stopped checkpoints for all four models. Addi
 For a stronger scientific comparison, repeat the **same protocol** before changing hyperparameters:
 
 ```bash
-python train.py --task both --seed 43
-python train.py --task both --seed 44
+python -m contextiq.train --task both --seed 43
+python -m contextiq.train --task both --seed 44
 ```
 
 Keep seed 42 untouched. Verify that test fingerprints match between the new runs, then compare mean and sample standard deviation of test macro F1 and accuracy across seeds. Report seed 42 as a legacy run without a fingerprint. Repeated seeds measure variability, not out-of-domain accuracy. Do not pick a winning seed by test score.

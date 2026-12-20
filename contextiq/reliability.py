@@ -87,7 +87,7 @@ def source_signature(root):
     import hashlib
     from pathlib import Path
 
-    from predict import ARCHITECTURES, TASKS
+    from contextiq.predict import ARCHITECTURES, TASKS
 
     root = Path(root)
     files = [root / "settings.json", root / "metrics.csv"]
@@ -98,8 +98,11 @@ def source_signature(root):
         fingerprint = root / task / "split_fingerprints.json"
         if fingerprint.is_file():
             files.append(fingerprint)
+    policy = root / "intent_policy.json"
+    if policy.is_file():
+        files.append(policy)
     hashes = {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in files}
-    project = Path(__file__).resolve().parent
-    for name in ("predict.py", "data.py", "benchmark.py", "reliability.py", "benchmarks/scenarios.json"):
+    project = Path(__file__).resolve().parent.parent
+    for name in ("contextiq/predict.py", "contextiq/data.py", "validation/benchmark.py", "contextiq/reliability.py", "contextiq/policy.py", "validation/scenarios.json", "validation/scope_data.py", "validation/calibrate.py"):
         hashes[name] = hashlib.sha256((project / name).read_bytes()).hexdigest()
     return hashes

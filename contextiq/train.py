@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 import tensorflow as tf
 
-from data import load_task, split_fingerprints
-from evaluate import evaluate_model, plot_comparison
-from models import build_model, export_model, fit_vectorizer
+from contextiq.data import load_task, split_fingerprints
+from contextiq.evaluate import evaluate_model, plot_comparison
+from contextiq.models import build_model, export_model, fit_vectorizer
 
 
 def train_task(task, root, seed, epochs, batch_size):
@@ -89,7 +89,7 @@ def main():
     args = parser.parse_args()
     if args.epochs < 1 or args.batch_size < 1:
         parser.error("epochs and batch size must be positive")
-    args.output = args.output or Path(f"runs/seed{args.seed}")
+    args.output = args.output or Path(__file__).resolve().parent.parent / "runs" / f"seed{args.seed}"
     tasks = ("intent", "emotion") if args.task == "both" else (args.task,)
     if any((args.output / task).exists() for task in tasks):
         parser.error("This run already contains the requested task. Use a new --output directory.")

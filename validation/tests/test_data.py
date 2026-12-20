@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from data import prepare_splits, split_fingerprints, text_key
+from contextiq.data import prepare_splits, split_fingerprints, text_key
 
 
 class DataTests(unittest.TestCase):

@@ -6,9 +6,11 @@ from pathlib import Path
 
 import numpy as np
 
+from contextiq.policy import domain_score, load_policy
+
 TASKS = {"intent": 77, "emotion": 6}
 ARCHITECTURES = ("cnn", "bilstm")
-DEFAULT_ROOT = Path(__file__).resolve().parent / "runs" / "seed42"
+DEFAULT_ROOT = Path(__file__).resolve().parent.parent / "runs" / "seed42"
 MIN_SCORE = 0.70
 MIN_MARGIN = 0.45
 MAX_WORDS = 48
@@ -115,21 +117,30 @@ def predict_message(message, root=DEFAULT_ROOT):
     return result, coverage
 
 
-def review_task(task, message, predictions, coverage):
+def review_task(task, message, predictions, coverage, policy=None, scope_score=None):
     cnn, bilstm = (predictions[name] for name in ARCHITECTURES)
     label = cnn[0]["label"]
     if not 0 <= coverage <= 1:
         raise ValueError(f"Invalid vocabulary coverage for {task}.")
+    rules = policy["rules"] if task == "intent" and policy else None
+    if rules and scope_score is None:
+        scope_score = domain_score(message, policy["gate"])
+    mode = rules["mode"] if rules else "consensus"
+    threshold = rules["score"] if rules else MIN_SCORE
+    margin = rules["margin"] if rules else MIN_MARGIN
+    required = (cnn, bilstm) if mode == "consensus" else (cnn,)
     if coverage < MIN_KNOWN_FRACTION:
         reason = "Too many words are unfamiliar to the training vocabulary."
     elif task == "intent" and not BANKING_WORDS.search(message):
         reason = "No clear banking context. The intent may be outside the supported domain."
-    elif label != bilstm[0]["label"]:
+    elif rules and scope_score < rules["domain"]:
+        reason = "The scope filter does not recognize a sufficiently banking-related request."
+    elif mode == "consensus" and label != bilstm[0]["label"]:
         reason = "The two architectures disagree on the leading class."
-    elif min(cnn[0]["score"], bilstm[0]["score"]) < MIN_SCORE:
-        reason = "At least one model has a low leading score."
-    elif min(cnn[0]["score"] - cnn[1]["score"], bilstm[0]["score"] - bilstm[1]["score"]) < MIN_MARGIN:
-        reason = "At least one model has closely competing classes."
+    elif min(model[0]["score"] for model in required) < threshold:
+        reason = "A required model has a low leading score."
+    elif min(model[0]["score"] - model[1]["score"] for model in required) < margin:
+        reason = "A required model has closely competing classes."
     else:
         reason = None
     return {
@@ -138,18 +149,21 @@ def review_task(task, message, predictions, coverage):
         "reason": reason,
         "models": predictions,
         "vocabulary_coverage": coverage,
+        "decision_mode": mode,
+        "scope_score": scope_score if rules else None,
     }
 
 
-def review_predictions(message, predictions, coverage):
+def review_predictions(message, predictions, coverage, policy=None):
     message = validate_message(message)
-    return {task: review_task(task, message, predictions[task], coverage[task]) for task in TASKS}
+    return {task: review_task(task, message, predictions[task], coverage[task], policy) for task in TASKS}
 
 
 def analyze_message(message, root=DEFAULT_ROOT):
     message = validate_message(message)
+    root = Path(root).resolve()
     predictions, coverage = predict_message(message, root)
-    return review_predictions(message, predictions, coverage)
+    return review_predictions(message, predictions, coverage, load_policy(root))
 
 
 if __name__ == "__main__":

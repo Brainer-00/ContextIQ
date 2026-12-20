@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from predict import DEFAULT_ROOT
+from contextiq.predict import DEFAULT_ROOT
 
 
 @unittest.skipUnless(
@@ -28,6 +28,8 @@ class UITests(unittest.TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertNotIn("sidebar-foot", page.text)
         self.assertNotIn("Local inference", page.text)
+        for emotion in ("joy", "sadness", "anger", "fear", "love", "surprise", "review"):
+            self.assertIn(f'id="i-emotion-{emotion}"', page.text)
         for asset in ("style.css", "app.js", "theme.js", "logo.svg"):
             self.assertEqual(self.client.get(f"/assets/{asset}").status_code, 200)
         self.assertFalse(self.client.get("/api/status").json()["models_present"])
@@ -90,7 +92,7 @@ class UITests(unittest.TestCase):
 
     @unittest.skipUnless((DEFAULT_ROOT / "metrics.csv").is_file(), "Saved experiment not available")
     def test_stale_supplemental_results_are_not_displayed(self):
-        from reliability import decision_summary
+        from contextiq.reliability import decision_summary
 
         root = Path(self.folder.name)
         shutil.copytree(DEFAULT_ROOT, root, dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.keras", "*.png"))
@@ -102,18 +104,23 @@ class UITests(unittest.TestCase):
                 total = entry["audit"][split]["kept"]
                 review[task][split] = {**decision_summary([None] * total, ["example"] * total), "invalid_inputs": 0}
             review[task]["test"]["observed_matrices"] = {arch: entry["models"][arch]["matrix"] for arch in ("cnn", "bilstm")}
+        review["intent"]["test"]["baseline"] = decision_summary([None] * review["intent"]["test"]["total"], ["label"] * review["intent"]["test"]["total"])
+        review["intent"]["nonbanking"] = {"baseline": decision_summary(["label", None], [None, None]),
+                                             "active": decision_summary([None, None], [None, None])}
         file = root / "review_results.json"
         signature = {"test": "matching"}
         file.write_text(json.dumps({"signature": signature, "results": review}), encoding="utf-8")
-        with patch("experiment.source_signature", return_value=signature):
+        with patch("contextiq.experiment.source_signature", return_value=signature):
             response = self.client.get("/api/experiment")
             supplemental = response.json()["review_evaluation"]["review_results"]
             self.assertIsNotNone(supplemental)
+            self.assertEqual(supplemental["intent"]["nonbanking"]["active"]["reviewed"], 2)
+            self.assertIn("baseline", supplemental["intent"]["test"])
             for task in review:
                 self.assertTrue(supplemental[task]["reproduction"]["cnn"]["matches_saved"])
                 self.assertEqual(supplemental[task]["test"]["total"], review[task]["test"]["total"])
                 self.assertNotIn("observed_matrices", supplemental[task]["test"])
-        with patch("experiment.source_signature", return_value={"test": "different"}):
+        with patch("contextiq.experiment.source_signature", return_value={"test": "different"}):
             response = self.client.get("/api/experiment")
             self.assertIsNone(response.json()["review_evaluation"]["review_results"])
 

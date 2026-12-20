@@ -5,22 +5,24 @@ from pathlib import Path
 
 import numpy as np
 
-from data import load_task, split_fingerprints
-from experiment import experiment_data
-from predict import (
+from contextiq.data import load_task, split_fingerprints
+from contextiq.experiment import experiment_data
+from contextiq.predict import (
     ARCHITECTURES, DEFAULT_ROOT, TASKS, analyze_message, load_models,
     predict_task, review_task, top_candidates, validate_message,
 )
-from reliability import compare_confusion_matrices, decision_summary, source_signature
+from contextiq.policy import load_policy
+from validation.scope_data import collect_predictions, load_scope_negatives, review_rows
+from contextiq.reliability import compare_confusion_matrices, decision_summary, source_signature
 
-SCENARIOS = Path(__file__).resolve().parent / "benchmarks" / "scenarios.json"
+SCENARIOS = Path(__file__).resolve().parent / "scenarios.json"
 BATCH_SIZE = 128
 
 
-def evaluate_split(task, frame, models, expected_matrix=None):
+def evaluate_split(task, frame, models, expected_matrix=None, policy=None):
     labels = models["cnn"][1]
     matrices = {arch: np.zeros((len(labels), len(labels)), dtype=int) for arch in ARCHITECTURES}
-    decisions, expected = [], []
+    decisions, expected, baseline = [], [], []
     invalid = 0
     for start in range(0, len(frame), BATCH_SIZE):
         batch = frame.iloc[start:start + BATCH_SIZE]
@@ -47,10 +49,15 @@ def evaluate_split(task, frame, models, expected_matrix=None):
             if message is None:
                 invalid += 1
                 decisions.append(None)
+                baseline.append(None)
                 continue
             candidates = top_candidates({arch: scores[arch][i] for arch in ARCHITECTURES}, labels)
-            decisions.append(review_task(task, message, candidates, float(known[i]))["label"])
+            decisions.append(review_task(task, message, candidates, float(known[i]), policy)["label"])
+            if policy:
+                baseline.append(review_task(task, message, candidates, float(known[i]))["label"])
     summary = {**decision_summary(decisions, expected), "invalid_inputs": invalid}
+    if policy:
+        summary["baseline"] = decision_summary(baseline, expected)
     if expected_matrix is not None:
         summary["observed_matrices"] = {}
         for arch in ARCHITECTURES:
@@ -108,11 +115,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--scenarios-only", action="store_true", help="Skip dataset downloads and full split evaluation.")
+    parser.add_argument("--scope", action="store_true", help="Also evaluate held-out CLINC non-banking requests.")
     args = parser.parse_args()
     root = args.root.resolve()
     signature = source_signature(root)
     artifacts = experiment_data(root)
     models = load_models(root)
+    policy = load_policy(root)
     scenarios = run_scenarios(root)
     write_result(root / "scenario_results.json", scenarios, signature)
     print(f"Challenge suite: {sum(row['passed'] for row in scenarios)}/{len(scenarios)} expectations met.")
@@ -128,11 +137,23 @@ def main():
         verified = verify_splits(root, task, frames, labels, saved, models[task])
         matrices = {arch: saved["models"][arch]["matrix"] for arch in ARCHITECTURES}
         results[task] = {"fingerprints_verified": verified}
+        active = policy if task == "intent" else None
+        if active and active["banking_fingerprints"] != split_fingerprints(frames):
+            raise ValueError("Banking data changed since policy selection. Re-run validation.calibrate.")
         for split in ("validation", "test"):
             print(f"Evaluating {task}/{split} ({len(frames[split])} messages)…", flush=True)
-            results[task][split] = evaluate_split(task, frames[split], models[task], matrices if split == "test" else None)
+            results[task][split] = evaluate_split(task, frames[split], models[task], matrices if split == "test" else None, active)
             print(json.dumps({key: value for key, value in results[task][split].items()
                               if key != "observed_matrices"}, indent=2))
+        if task == "intent" and (active or args.scope):
+            negatives = load_scope_negatives(frames)
+            if active and active["nonbanking_source"]["fingerprints"] != split_fingerprints(negatives):
+                raise ValueError("Non-banking data changed since policy selection. Re-run validation.calibrate.")
+            print(f"Evaluating {len(negatives['test'])} held-out non-banking messages…", flush=True)
+            negative_rows = collect_predictions(negatives["test"], models[task], active["gate"] if active else None)
+            results[task]["nonbanking"] = {"baseline": review_rows(negative_rows),
+                                           "active": review_rows(negative_rows, active)}
+            print(json.dumps(results[task]["nonbanking"], indent=2))
     write_result(root / "review_results.json", results, signature)
 
 

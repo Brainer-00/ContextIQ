@@ -5,9 +5,9 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from benchmark import SCENARIOS, evaluate_split
-from predict import DEFAULT_ROOT, TASKS, validate_message
-from reliability import compare_confusion_matrices, decision_summary, paired_outcomes, validate_decision_summary
+from validation.benchmark import SCENARIOS, evaluate_split
+from contextiq.predict import DEFAULT_ROOT, TASKS, validate_message
+from contextiq.reliability import compare_confusion_matrices, decision_summary, paired_outcomes, validate_decision_summary
 
 
 def error(text, predicted, score):
@@ -49,7 +49,7 @@ class ReliabilityTests(unittest.TestCase):
             return {"cnn": scores.copy(), "bilstm": scores.copy()}, np.ones(len(texts))
 
         matrices = {"cnn": [[2, 0], [1, 0]], "bilstm": [[2, 0], [1, 0]]}
-        with patch("benchmark.predict_task", side_effect=predict):
+        with patch("validation.benchmark.predict_task", side_effect=predict):
             summary = evaluate_split("intent", rows, models, matrices)
             self.assertEqual(summary["suggested"], 2)
             self.assertEqual(summary["wrong"], 1)

@@ -15,6 +15,17 @@ const icon = (name) => {
   return node;
 };
 const label = (value) => String(value).replaceAll("_", " ").replace(/^./, c => c.toUpperCase());
+const emotionNames = new Set(["joy","sadness","anger","fear","love","surprise"]);
+function classLabel(value, task, tag = "span", empty = "Review") {
+  const node = element(tag,"","class-label");
+  if (task === "emotion" && (emotionNames.has(value) || value === null)) {
+    const face = icon("emotion-" + (value ?? "review"));
+    face.setAttribute("class","emotion-face emotion-" + (value ?? "review"));
+    node.append(face);
+  }
+  node.append(document.createTextNode(value === null ? empty : label(value)));
+  return node;
+}
 const pct = (value) => (Number(value) * 100).toFixed(2) + "%";
 const num = (value) => Number(value).toLocaleString("en-US");
 const fixed = (value, digits = 2) => Number(value).toFixed(digits);
@@ -130,29 +141,37 @@ function renderResults(data) {
     const top = element("div","","decision-title");top.append(iconTitle("span",title,task==="intent"?"card":"heart"));
     const review = result.status === "review";
     const state = element("span","","state"+(review?" review":""));
-    state.append(icon(review?"alert":"check"),document.createTextNode(review?"Needs review":"Model agreement"));
+    const cnnLed = result.decision_mode === "cnn_primary";
+    state.append(icon(review?"alert":"check"),document.createTextNode(review?"Needs review":cnnLed?"CNN-led suggestion":"Model agreement"));
     top.append(state);card.append(top);
-    card.append(element("h3",review?"No suggested class":label(result.label)));
-    card.append(element("p",review?result.reason:"Both models agree and pass the review checks. The class is not a verified fact."));
+    card.append(classLabel(result.label,task,"h3","No suggested class"));
+    card.append(element("p",review?result.reason:cnnLed?"CNN passes the selected scope, score and margin checks. BiLSTM is shown for comparison; the class is not a verified fact.":"Both models agree and pass the review checks. The class is not a verified fact."));
     const scores = element("div","","decision-scores");
     for (const arch of ["cnn","bilstm"]) {
       const best = result.models[arch][0], cell = element("div","","score-cell");
       const title = element("span","","model-label");
       title.append(icon(arch==="cnn"?"layers":"branch"),document.createTextNode(archName[arch]));title.classList.add(arch);
-      cell.append(title,element("strong",pct(best.score)),element("span",label(best.label)),bar(best.score,arch));
+      cell.append(title,element("strong",pct(best.score)),classLabel(best.label,task),bar(best.score,arch));
       scores.append(cell);
     }
     card.append(scores);
     const coverage = element("div","","coverage");
     coverage.title = "Share of non-padding tokens present in the fitted training vocabulary; not an accuracy score.";
     coverage.append(element("span","Known vocabulary"),element("strong",pct(result.vocabulary_coverage)));
-    card.append(coverage);decisions.append(card);
+    card.append(coverage);
+    if (result.scope_score != null) {
+      const scope = element("div","","coverage");
+      scope.title = "Score from the separate banking scope filter, not a calibrated probability or intent accuracy.";
+      scope.append(element("span","Banking scope score"),element("strong",fixed(result.scope_score,3)));
+      card.append(scope);
+    }
+    decisions.append(card);
     const group = element("div","","raw-task");group.append(iconTitle("h3",title,task==="intent"?"card":"heart"));
     for (const arch of ["cnn","bilstm"]) {
       const list = element("div","","raw-list");list.append(iconTitle("h3",archName[arch],arch==="cnn"?"layers":"branch"));
       for (const prediction of result.models[arch]) {
         const row = element("div"), heading = element("div","","rank-label");
-        heading.append(element("span",label(prediction.label)),element("strong",pct(prediction.score)));
+        heading.append(classLabel(prediction.label,task),element("strong",pct(prediction.score)));
         row.append(heading,bar(prediction.score,arch));list.append(row);
       }
       const rest=Math.max(0,1-result.models[arch].reduce((sum,row)=>sum+row.score,0));
@@ -257,7 +276,7 @@ function renderComparison() {
   cost.append(element("p","Training and latency are hardware-dependent. Both results use the same seed; this is not multi-seed validation.","footnote"));
   panels.append(scores,cost);node.append(panels);
 }
-function outcomeChart(items) {
+function outcomeChart(items, task = null) {
   const total=items.reduce((sum,item)=>sum+item[1],0);
   const chart=element("div","","outcome-chart"), stack=element("div","","outcome-bar");
   const legend=element("div","","outcome-legend");
@@ -265,10 +284,10 @@ function outcomeChart(items) {
     const share=total?count/total:0;
     const segment=element("div","","outcome-segment "+color);
     segment.style.width=share*100+"%";
-    segment.title=name+": "+num(count)+" ("+pct(share)+")";
+    segment.title=label(name)+": "+num(count)+" ("+pct(share)+")";
     segment.setAttribute("aria-hidden","true");stack.append(segment);
     const row=element("div"),title=element("span","","outcome-label");
-    title.append(element("span","","outcome-swatch "+color),document.createTextNode(name));
+    title.append(element("span","","outcome-swatch "+color),(task === "emotion" && emotionNames.has(name)) ? classLabel(name,task) : document.createTextNode(label(name)));
     row.append(title,element("strong",num(count)),element("small",pct(share)));legend.append(row);
   }
   chart.append(stack,legend);return chart;
@@ -311,9 +330,23 @@ function renderReliability() {
       return [label(split),pct(row.coverage),row.suggested_accuracy===null?"—":pct(row.suggested_accuracy),num(row.correct),num(row.wrong),num(row.reviewed)];
     })),element("p","Coverage is the fraction of inputs receiving a suggestion. Accuracy when suggested excludes withheld inputs. The review metrics come from this benchmark run. "+(review.fingerprints_verified?"Exact split fingerprints verified.":"This older run has no split fingerprints; label maps and class counts match, but exact example identity is unverified."),"footnote"));
   } else {
-    reviewPanel.append(element("p","No verified review-policy evaluation for this run yet. Run the benchmark to measure coverage and correctness without retraining.","muted"),element("div","python benchmark.py","formula"));
+    reviewPanel.append(element("p","No verified review-policy evaluation for this run yet. Run the benchmark to measure coverage and correctness without retraining.","muted"),element("div","python -m validation.benchmark --scope","formula"));
   }
   node.append(reviewPanel);
+  if (review?.test.baseline) {
+    const comparison=panel("Banking policy comparison","Same held-out messages · original versus selected review rules","compare");
+    comparison.append(table(["Policy","Coverage","Accuracy when suggested","Wrong","Withheld"],[
+      ["Original",review.test.baseline],["Selected",review.test]
+    ].map(([name,row])=>[name,pct(row.coverage),row.suggested_accuracy===null?"—":pct(row.suggested_accuracy),num(row.wrong),num(row.reviewed)])));
+    node.append(comparison);
+  }
+  if (review?.nonbanking) {
+    const external=review.nonbanking, scope=panel("Non-banking scope test","Held-out CLINC150 requests from 35 non-banking categories","globe");
+    scope.append(outcomeChart([["Rejected",external.active.reviewed,"correct"],["Incorrectly suggested",external.active.suggested,"wrong"]]),
+      table(["Policy","Rejected","False acceptance","Total"],[["Original",external.baseline],["Current",external.active]].map(([name,row])=>[name,num(row.reviewed)+" · "+pct(row.reviewed/row.total),num(row.suggested)+" · "+pct(row.coverage),num(row.total)])),
+      element("p","These are separate non-banking examples, not a guarantee of rejection for every unrelated message.","footnote"));
+    node.append(scope);
+  }
   if(review?.reproduction) {
     const reproduction=panel("Test reproduction","Archived training evaluation versus current inference","compare");
     const models=["cnn","bilstm"];
@@ -335,13 +368,17 @@ function renderReliability() {
     }
     const rows=cases.map(row=>{
       const result=iconTitle("span",row.passed?"Met":"Missed",row.passed?"check":"alert");result.classList.add("scenario-result",row.passed?"met":"missed");
-      const predictions=["cnn","bilstm"].map(arch=>label(row.models[arch].label)+" · "+pct(row.models[arch].score));
-      return [row.message,row.expected===null?"Review":label(row.expected),...predictions,row.suggested===null?"Review":label(row.suggested),result];
+      const predictions=["cnn","bilstm"].map(arch=>{
+        const cell=element("span","","scenario-prediction");
+        cell.append(classLabel(row.models[arch].label,selectedTask),element("small",pct(row.models[arch].score),"muted"));
+        return cell;
+      });
+      return [row.message,classLabel(row.expected,selectedTask),...predictions,classLabel(row.suggested,selectedTask),result];
     });
     const details=table(["Message","Expected","CNN","BiLSTM","Suggested","Result"],rows);details.classList.add("scenario-table","scroll-table");details.tabIndex=0;
     scenario.append(details,element("p","A valid message sent to review counts as a missed expectation. Ambiguous or unrelated scenarios expect review. The set is deliberately small and may contain subjective emotion labels.","footnote"));
   } else {
-    scenario.append(element("p","The challenge suite has not been evaluated against the current model files.","muted"),element("div","python benchmark.py --scenarios-only","formula"));
+    scenario.append(element("p","The challenge suite has not been evaluated against the current model files.","muted"),element("div","python -m validation.benchmark --scenarios-only","formula"));
   }
   node.append(scenario);
 }
@@ -410,10 +447,10 @@ function classDrilldown(data,model) {
     const others=counts.map((count,i)=>({count,i})).filter(row=>row.i!==index&&row.count).sort((a,b)=>b.count-a.count);
     const top=others.slice(0,5);
     const remaining=others.slice(5).reduce((sum,row)=>sum+row.count,0);
-    const rows=[[label(choices[index]),counts[index],"correct"],...top.map(row=>[label(choices[row.i]),row.count,"wrong"])];
+    const rows=[[choices[index],counts[index],"correct"],...top.map(row=>[choices[row.i],row.count,"wrong"])];
     if(remaining) rows.push(["Other predicted classes",remaining,"neutral"]);
     body.replaceChildren(element("p",num(total)+" actual test examples · "+pct(total?counts[index]/total:0)+" correctly classified","muted small"),
-      outcomeChart(rows));
+      outcomeChart(rows,selectedTask));
   }
   select.addEventListener("change",render);
   section.append(select,body);render();
@@ -427,10 +464,10 @@ function renderDataset() {
   splitSummary.classList.add("no-margin");node.replaceChildren(splitSummary);
   const layout=element("div","","split-panels"), dist=panel("Training class distribution",data.counts.length+" classes · bar relative to largest class","data");
   const list=element("div","","counts"), sorted=[...data.counts].sort((a,b)=>Number(b.train)-Number(a.train)), max=Number(sorted[0].train);
-  for(const row of sorted){const r=element("div","","count");r.append(element("span",label(row[""])),bar(Number(row.train)/max),element("strong",num(row.train)));list.append(r);}
+  for(const row of sorted){const r=element("div","","count");r.append(classLabel(row[""],selectedTask),bar(Number(row.train)/max),element("strong",num(row.train)));list.append(r);}
   dist.append(list,element("p",selectedTask==="emotion"?"The smaller emotion classes help explain the gap between accuracy and macro F1.":"The original test split contains 40 examples per intent.","footnote"));
   const classes=panel("Per-class errors",archName[selectedArchitecture]+" · top eight confusions","alert"), model=data.models[selectedArchitecture];
-  if(model.confusions.length) {const errors=table(["Actual","Predicted","Count"],model.confusions.map(r=>[label(r.actual),label(r.predicted),r.count]));errors.classList.add("confusions-table");classes.append(errors);}
+  if(model.confusions.length) {const errors=table(["Actual","Predicted","Count"],model.confusions.map(r=>[classLabel(r.actual,selectedTask),classLabel(r.predicted,selectedTask),r.count]));errors.classList.add("confusions-table");classes.append(errors);}
   else classes.append(element("p","No misclassifications in the saved test results.","muted"));
   const splitAudit=panel("Split checks","Actual records after normalized duplicate removal","clipboard");
   splitAudit.append(table(["Split","Source rows","Removed","Final rows"],["train","validation","test"].map(name=>{
@@ -444,7 +481,7 @@ function renderDataset() {
   matrix.append(link,element("p","Select the image to open the full-resolution matrix.","footnote"));
   const report=panel("Class-level metrics","All classes · lowest F1 first","compare");
   const rows=Object.entries(model.report).sort((a,b)=>a[1]["f1-score"]-b[1]["f1-score"]);
-  const reportTable=table(["Class","Precision","Recall","F1","Support"],rows.map(([name,r])=>[label(name),pct(r.precision),pct(r.recall),pct(r["f1-score"]),num(r.support)]));
+  const reportTable=table(["Class","Precision","Recall","F1","Support"],rows.map(([name,r])=>[classLabel(name,selectedTask),pct(r.precision),pct(r.recall),pct(r["f1-score"]),num(r.support)]));
   reportTable.classList.add("scroll-table");reportTable.tabIndex=0;reportTable.setAttribute("role","region");reportTable.setAttribute("aria-label","Class-level metrics");report.append(reportTable);
   bottom.append(matrix,report);node.append(bottom,classDrilldown(data,model),splitAudit);node.classList.add("stack");
 }
@@ -470,7 +507,9 @@ function renderArchitecture(){
   if(experiment){
     formulas.append(table(["Dataset","CNN parameters","BiLSTM parameters"],["intent","emotion"].map(task=>[taskName[task],...metricsFor(task).map(r=>num(r.parameters))])));
   }
-  node.append(shared,split,formulas);node.classList.add("stack");
+  const review=panel("Decision layer","Separate from the two neural classifiers","target");
+  review.append(element("p","The original rule checks vocabulary, banking context, model agreement, scores and margins. An optional banking scope filter learned from separate non-banking examples can refine intent suggestions after validation. Emotion still uses the original agreement rule."),element("p","The scope filter does not predict any of the 77 intents, and its scores are not included in CNN or BiLSTM test metrics.","footnote"));
+  node.append(shared,split,formulas,review);node.classList.add("stack");
 }
 function renderExperiment(){taskControls();if(experiment){renderComparison();renderReliability();renderTraining();renderDataset();}renderArchitecture();}
 renderExperiment();

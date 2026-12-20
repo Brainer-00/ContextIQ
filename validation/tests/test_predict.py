@@ -1,7 +1,7 @@
 import importlib.util
 import unittest
 
-from predict import ARCHITECTURES, DEFAULT_ROOT, TASKS, analyze_message, review_predictions, validate_message, vocabulary_coverage
+from contextiq.predict import ARCHITECTURES, DEFAULT_ROOT, TASKS, analyze_message, review_predictions, validate_message, vocabulary_coverage
 
 
 COVERAGE = {"intent": 1.0, "emotion": 1.0}

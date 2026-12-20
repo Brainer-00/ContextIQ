@@ -12,8 +12,8 @@ class ModelTests(unittest.TestCase):
         import keras
         import tensorflow as tf
 
-        from models import build_model, export_model, fit_vectorizer
-        from predict import predict_task
+        from contextiq.models import build_model, export_model, fit_vectorizer
+        from contextiq.predict import predict_task
 
         texts = tf.constant(["my card is missing", "my card works", "i need a refund"])
         vectorizer = fit_vectorizer(texts)

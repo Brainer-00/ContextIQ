@@ -9,7 +9,7 @@ import numpy as np
 
 matplotlib.use("Agg")
 
-from evaluate import evaluate_model
+from contextiq.evaluate import evaluate_model
 
 
 class EvaluationTests(unittest.TestCase):

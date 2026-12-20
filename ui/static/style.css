@@ -1142,3 +1142,19 @@ tbody tr:last-child td,tbody tr:last-child th{
     scroll-behavior:auto!important
   }
 }
+
+/* Emotion symbols stay paired with their text labels in every result view. */
+.class-label{display:inline-flex;align-items:center;gap:7px;min-width:0;vertical-align:middle}
+.class-label .emotion-face{width:20px;height:20px;flex:none;stroke-width:1.65}
+.decision h3.class-label{display:flex;gap:9px}
+.decision h3 .emotion-face{width:30px;height:30px}
+.emotion-joy{color:#aa6a08}.emotion-sadness{color:#3477bf}.emotion-anger{color:#c04c40}
+.emotion-fear{color:#8855b2}.emotion-love{color:#c14783}.emotion-surprise{color:#087e79}
+.emotion-review{color:var(--review)}
+[data-theme="dark"] .emotion-joy{color:#f2c46c}
+[data-theme="dark"] .emotion-sadness{color:#8ec5ff}
+[data-theme="dark"] .emotion-anger{color:#ff9586}
+[data-theme="dark"] .emotion-fear{color:#c9a5ef}
+[data-theme="dark"] .emotion-love{color:#f8a1cd}
+[data-theme="dark"] .emotion-surprise{color:#78d8ce}
+.scenario-prediction{display:flex;flex-direction:column;gap:4px;align-items:flex-start}

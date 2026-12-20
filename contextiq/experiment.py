@@ -4,8 +4,8 @@ import math
 from collections import Counter
 from pathlib import Path
 
-from predict import ARCHITECTURES, TASKS
-from reliability import compare_confusion_matrices, paired_outcomes, source_signature, validate_decision_summary
+from contextiq.predict import ARCHITECTURES, TASKS
+from contextiq.reliability import compare_confusion_matrices, paired_outcomes, source_signature, validate_decision_summary
 
 def read_csv(path):
     with path.open(encoding="utf-8", newline="") as file:
@@ -144,10 +144,19 @@ def supplemental_results(root, experiment):
                     for split in ("validation", "test"):
                         summary = payload[task][split]
                         validate_decision_summary(summary)
+                        if "baseline" in summary:
+                            validate_decision_summary(summary["baseline"])
+                            require(summary["total"] == summary["baseline"]["total"], "Baseline review totals differ")
                         require(summary["total"] == experiment["tasks"][task]["audit"][split]["kept"],
                                 "Review evaluation split mismatch")
                         require(type(summary["invalid_inputs"]) is int and
                                 0 <= summary["invalid_inputs"] <= summary["reviewed"], "Invalid rejected input count")
+                    if "nonbanking" in payload[task]:
+                        external = payload[task]["nonbanking"]
+                        for mode in ("baseline", "active"):
+                            validate_decision_summary(external[mode])
+                            require(external[mode]["correct"] == 0, "Non-banking examples cannot have a correct banking suggestion")
+                        require(external["baseline"]["total"] == external["active"]["total"], "Non-banking totals differ")
                     observed = payload[task]["test"].pop("observed_matrices")
                     require(set(observed) == set(ARCHITECTURES), "Missing reconstructed test matrices")
                     payload[task]["reproduction"] = {
@@ -155,7 +164,7 @@ def supplemental_results(root, experiment):
                         for arch in ARCHITECTURES
                     }
             else:
-                cases_path = Path(__file__).resolve().parent / "benchmarks" / "scenarios.json"
+                cases_path = Path(__file__).resolve().parent.parent / "validation" / "scenarios.json"
                 expected = [(case["message"], task, case[task]) for case in read_json(cases_path)
                             for task in TASKS if task in case]
                 require([(r["message"], r["task"], r["expected"]) for r in payload] == expected,

@@ -7,8 +7,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from experiment import experiment_data
-from predict import ARCHITECTURES, DEFAULT_ROOT, MAX_CHARS, TASKS, analyze_message, validate_message
+from contextiq.experiment import experiment_data
+from contextiq.predict import ARCHITECTURES, DEFAULT_ROOT, MAX_CHARS, TASKS, analyze_message, validate_message
 
 STATIC = Path(__file__).resolve().parent / "static"
 log = logging.getLogger(__name__)
@@ -72,4 +72,12 @@ app = create_app()
 if __name__ == "__main__":
     import uvicorn
 
+    paths = [DEFAULT_ROOT / task / arch / "model.keras" for task in TASKS for arch in ARCHITECTURES]
+    if all(path.is_file() for path in paths):
+        try:
+            print("Loading saved models…", flush=True)
+            analyze_message("My bank transfer is pending.", DEFAULT_ROOT)
+        except Exception as exc:
+            log.exception("Startup model check failed")
+            raise SystemExit("Model startup failed. Run python -m validation.preflight for details.") from exc
     uvicorn.run(app, host="127.0.0.1", port=8000)
