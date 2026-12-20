@@ -16,10 +16,10 @@ class EmbeddingTests(unittest.TestCase):
                 file.write("3 100\n")
                 file.write("card " + " ".join(["0.25"] * 100) + "\n")
                 file.write("refund " + " ".join(["-0.5"] * 100) + "\n")
-            vocab = ["", "[UNK]", "refund", "card", "unseen"]
+            vocab = ["", "[UNK]", "refund", "card", "unseen", "3"]
             matrix, count = glove_matrix(vocab, path)
             self.assertEqual(count, 2)
-            self.assertEqual(matrix.shape, (5, 100))
+            self.assertEqual(matrix.shape, (6, 100))
             np.testing.assert_array_equal(matrix[0], np.zeros(100))
             np.testing.assert_allclose(matrix[2], -0.5)
             np.testing.assert_allclose(matrix[3], 0.25)

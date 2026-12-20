@@ -16,7 +16,11 @@ def glove_matrix(vocabulary, path, seed=42):
     found = set()
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt", encoding="utf-8") as file:
-        for line in file:
+        for line_number, line in enumerate(file):
+            if line_number == 0 and len(line.split()) == 2 and all(part.isdigit() for part in line.split()):
+                if int(line.split()[1]) != GLOVE_DIM:
+                    raise ValueError("Unexpected pretrained vector dimension.")
+                continue
             word, _, values = line.rstrip().partition(" ")
             index = lookup.get(word)
             if index is None or word in found:

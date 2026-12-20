@@ -1,5 +1,7 @@
 # ContextIQ
 
+**V4 recommended experiment:** [DBpedia-14 entity description classification with MLP and 1D CNN](docs/v4.md). One dataset, 14 clear categories, shared preprocessing and train/test protocol. [Measured results](docs/v4-results.md): 98.15% CNN and 97.30% MLP official test accuracy. Prior versions and the UI remain intact.
+
 **V3 candidate:** [one-dataset SLP versus MLP intent recognition](docs/v3.md). CPU training, shared word/character features and explicit uncertainty. The original dashboard is intentionally unchanged pending validation.
 
 **V2 candidate:** [multi-domain intent and multi-label emotion](docs/v2.md). New training notebook: [v2_training.ipynb](notebooks/v2_training.ipynb). The current dashboard and saved banking experiment remain unchanged while the candidate is evaluated.
