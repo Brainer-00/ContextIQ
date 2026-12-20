@@ -150,6 +150,46 @@ Benchmarking is a separate step: the held-out banking and non-banking results re
 
 After generating the policy and benchmark, the interface uses local files and does not download either dataset for inference. Run the application again after changing any artifacts. See [the demo checklist](docs/DEMO.md).
 
+## Optional pretrained embedding experiment
+
+The original experiment learned word embeddings from scratch. A second controlled run uses 100-dimensional [GloVe vectors](https://nlp.stanford.edu/projects/glove/) (Wikipedia and Gigaword), initializing both CNN and BiLSTM with the same matrix and fine-tuning all model weights on our original training datasets. The token vocabulary is still fitted only on each training split. Missing pretrained words receive deterministic random vectors. The vector file is only required for training; the exported model contains the fitted embedding weights. The settings record the vector file SHA-256, and each task records its matched vocabulary count. This is transfer learning, not a pretrained banking classifier, and improvement must be measured.
+
+In Colab, pull the updated repository, download the approximately 128 MB compressed [Gensim GloVe 100d release](https://github.com/RaRe-Technologies/gensim-data/releases/tag/glove-wiki-gigaword-100), and train a separate run:
+
+```python
+from pathlib import Path
+import hashlib
+import subprocess, sys
+import urllib.request
+
+project = Path("/content/ContextIQ")
+if not project.exists():
+    subprocess.run(["git", "clone", "https://github.com/Brainer-00/ContextIQ.git", str(project)], check=True)
+else:
+    subprocess.run(["git", "-C", str(project), "pull", "--ff-only"], check=True)
+vectors = Path("/content/glove-wiki-gigaword-100.gz")
+if not vectors.exists():
+    urllib.request.urlretrieve(
+        "https://github.com/RaRe-Technologies/gensim-data/releases/download/glove-wiki-gigaword-100/glove-wiki-gigaword-100.gz",
+        vectors,
+    )
+with vectors.open("rb") as file:
+    assert hashlib.file_digest(file, "md5").hexdigest() == "40ec481866001177b8cd4cb0df92924f"
+subprocess.run([sys.executable, "-u", "-m", "contextiq.train", "--task", "both",
+                "--glove", str(vectors), "--output", "runs/glove42"], cwd=project, check=True)
+```
+
+Preserve `runs/seed42`. Export and extract the complete `runs/glove42` folder as a separate run. On your local machine:
+
+```powershell
+python -m validation.calibrate --root runs/glove42
+python -m validation.benchmark --root runs/glove42 --scope
+python -m validation.preflight --root runs/glove42
+python -m ui.app --root runs/glove42
+```
+
+Use the same split and seed to compare the results with the original experiment. The embedding dimension changes from 64 to 100, so this is a comparison of two training configurations, not an isolated test of initialization. Do not select on test scores; evaluate a separate, previously unseen challenge set before the presentation. The new vectors are not a solution to the absence of neutral/other or banking-specific emotion labels. For a banking demo with fewer misleading outputs, prefer intent classification as the main task and treat emotion as a separate general-text experiment unless suitable in-domain annotations are available.
+
 ## Is more training needed?
 
 The preserved experiment has early-stopped checkpoints for all four models. Additional epochs with the same configuration are unlikely to resolve the observed validation-loss increases. CNN led both tasks in macro F1, but this is one seed.

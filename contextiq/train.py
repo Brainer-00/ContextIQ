@@ -9,11 +9,12 @@ import pandas as pd
 import tensorflow as tf
 
 from contextiq.data import load_task, split_fingerprints
+from contextiq.embeddings import GLOVE_DIM, glove_matrix
 from contextiq.evaluate import evaluate_model, plot_comparison
 from contextiq.models import build_model, export_model, fit_vectorizer
 
 
-def train_task(task, root, seed, epochs, batch_size):
+def train_task(task, root, seed, epochs, batch_size, glove=None):
     frames, labels, audit = load_task(task, seed)
     task_dir = root / task
     task_dir.mkdir(parents=True, exist_ok=True)
@@ -23,6 +24,12 @@ def train_task(task, root, seed, epochs, batch_size):
     counts = pd.DataFrame({name: frame.label.value_counts() for name, frame in frames.items()})
     counts.reindex(range(len(labels))).fillna(0).astype(int).set_axis(labels).to_csv(task_dir / "class_counts.csv")
     vectorizer = fit_vectorizer(tf.constant(frames["train"].text.tolist()))
+    embedding_matrix = None
+    if glove:
+        embedding_matrix, found = glove_matrix(vectorizer.get_vocabulary(), glove, seed)
+        eligible = vectorizer.vocabulary_size() - 2
+        print(f"{task}: pretrained vectors found for {found}/{eligible} training vocabulary words", flush=True)
+        (task_dir / "embedding_coverage.json").write_text(json.dumps({"matched": found, "eligible": eligible}, indent=2))
     arrays = {
         name: (vectorizer(tf.constant(frame.text.tolist())).numpy(), frame.label.to_numpy())
         for name, frame in frames.items()
@@ -33,7 +40,7 @@ def train_task(task, root, seed, epochs, batch_size):
         keras.utils.set_random_seed(seed)
         directory = task_dir / architecture
         directory.mkdir(exist_ok=True)
-        model = build_model(architecture, vectorizer.vocabulary_size(), len(labels))
+        model = build_model(architecture, vectorizer.vocabulary_size(), len(labels), embedding_matrix)
         with (directory / "summary.txt").open("w") as f:
             model.summary(print_fn=lambda line: f.write(line + "\n"))
         start = time.perf_counter()
@@ -86,9 +93,12 @@ def main():
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--glove", type=Path, help="Path to GloVe 100d text or gzip word vectors.")
     args = parser.parse_args()
     if args.epochs < 1 or args.batch_size < 1:
         parser.error("epochs and batch size must be positive")
+    if args.glove and (not args.glove.is_file() or not args.output):
+        parser.error("--glove requires an existing vector file and a separate --output directory.")
     args.output = args.output or Path(__file__).resolve().parent.parent / "runs" / f"seed{args.seed}"
     tasks = ("intent", "emotion") if args.task == "both" else (args.task,)
     if any((args.output / task).exists() for task in tasks):
@@ -99,6 +109,12 @@ def main():
         "tensorflow": tf.__version__, "keras": keras.__version__,
         "gpu": [device.name for device in tf.config.list_physical_devices("GPU")],
     }
+    if args.glove:
+        import hashlib
+        with args.glove.open("rb") as file:
+            fingerprint = hashlib.file_digest(file, "sha256").hexdigest()
+        settings.update({"embedding_dim": GLOVE_DIM, "embedding": "glove-wiki-gigaword-100",
+                         "embedding_sha256": fingerprint})
     settings_path = args.output / "settings.json"
     if settings_path.exists() and json.loads(settings_path.read_text()) != settings:
         parser.error("Choose a fresh output directory for different settings.")
@@ -109,7 +125,7 @@ def main():
     else:
         rows = []
     for task in tasks:
-        rows.extend(train_task(task, args.output, args.seed, args.epochs, args.batch_size))
+        rows.extend(train_task(task, args.output, args.seed, args.epochs, args.batch_size, args.glove))
         pending = args.output / "metrics.tmp"
         pd.DataFrame(rows).to_csv(pending, index=False)
         pending.replace(args.output / "metrics.csv")

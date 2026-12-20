@@ -155,6 +155,9 @@ function renderResults(data) {
       scores.append(cell);
     }
     card.append(scores);
+    if (task === "emotion") {
+      card.append(element("p","General-text emotion model; banking conversations were not used for its training.","muted small"));
+    }
     const coverage = element("div","","coverage");
     coverage.title = "Share of non-padding tokens present in the fitted training vocabulary; not an accuracy score.";
     coverage.append(element("span","Known vocabulary"),element("strong",pct(result.vocabulary_coverage)));
@@ -487,23 +490,25 @@ function renderDataset() {
 }
 function renderArchitecture(){
   const node=$("architecture-content");node.replaceChildren();
+  const dim=experiment?.settings.embedding_dim ?? 64;
+  const pretrained=experiment?.settings.embedding === "glove-wiki-gigaword-100";
   const shared=panel("Shared preprocessing","Fitted on training data only; exported within each saved model.","layers");
   const flow=element("div","","flow-diagram");
-  for(const [i,[title,desc,symbol]] of [["Raw text","English message","message"],["Vectorization","Lowercase · token IDs","hash"],["Padding","48 positions","grid"],["Embedding","48 × 64","layers"],["Model branch","CNN or BiLSTM","network"],["Output","77 or 6 labels","target"]].entries()){
+  for(const [i,[title,desc,symbol]] of [["Raw text","English message","message"],["Vectorization","Lowercase · token IDs","hash"],["Padding","48 positions","grid"],["Embedding","48 × "+dim,"layers"],["Model branch","CNN or BiLSTM","network"],["Output","77 or 6 labels","target"]].entries()){
     if(i)flow.append(icon("arrow"));const step=element("div","","flow-step");step.append(icon(symbol),element("strong",title),element("small",desc));flow.append(step);
   }
-  shared.append(flow);
+  shared.append(flow,element("p",pretrained?"Both architectures start with the same pretrained GloVe vectors and fine-tune their embeddings on the task training split. Unmatched training words start with random vectors.":"Both architectures learn their embeddings from the task training data.","footnote"));
   const split=element("div","","split-panels");
   for(const [arch,description,layers,formula,detail] of [
-    ["cnn","Learns local word patterns with sliding filters. Global max pooling selects the strongest activation for each filter.",[["Conv1D · ReLU","128 filters · kernel 3"],["Global max pooling","128 features"],["Dense · ReLU","64 units"],["Dropout","0.3"],["Softmax","77 / 6 classes"]],"Conv1D: (3 × 64 + 1) × 128 = 24,704","Convolution uses shared weights across the sequence; padded positions are masked before pooling."],
-    ["bilstm","Reads the sequence in both directions and combines the final forward and backward hidden states.",[["Forward + backward LSTM","32 units per direction"],["Concatenate","64 features"],["Dense · ReLU","64 units"],["Dropout","0.3"],["Softmax","77 / 6 classes"]],"BiLSTM: 2 × 4 × 32 × (64 + 32 + 1) = 24,832","Each direction has input, forget and output gates plus a cell-state candidate. Padding is masked."]
+    ["cnn","Learns local word patterns with sliding filters. Global max pooling selects the strongest activation for each filter.",[["Conv1D · ReLU","128 filters · kernel 3"],["Global max pooling","128 features"],["Dense · ReLU","64 units"],["Dropout","0.3"],["Softmax","77 / 6 classes"]],"Conv1D: (3 × "+dim+" + 1) × 128 = "+num((3*dim+1)*128),"Convolution uses shared weights across the sequence; padded positions are masked before pooling."],
+    ["bilstm","Reads the sequence in both directions and combines the final forward and backward hidden states.",[["Forward + backward LSTM","32 units per direction"],["Concatenate","64 features"],["Dense · ReLU","64 units"],["Dropout","0.3"],["Softmax","77 / 6 classes"]],"BiLSTM: 2 × 4 × 32 × ("+dim+" + 32 + 1) = "+num(2*4*32*(dim+32+1)),"Each direction has input, forget and output gates plus a cell-state candidate. Padding is masked."]
   ]){
     const p=panel(archName[arch],undefined,arch==="cnn"?"layers":"branch");p.classList.add("arch-model",arch);p.append(element("p",description));const l=element("div","","layers");
     for(const [a,b] of layers){const row=element("div","","layer");row.append(element("strong",a),element("span",b));l.append(row);}
     p.append(l,element("div",formula,"formula"),element("p",detail));split.append(p);
   }
   const formulas=panel("Loss and parameter counts",undefined,"hash");
-  formulas.append(element("div","Softmax: pᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)","formula"),element("div","Cross-entropy: L = −log(pᵧ)  ·  Adam learning rate = 0.001","formula"),element("div","Dense: (input features + 1) × output units  ·  Embedding: V × 64","formula"));
+  formulas.append(element("div","Softmax: pᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)","formula"),element("div","Cross-entropy: L = −log(pᵧ)  ·  Adam learning rate = 0.001","formula"),element("div","Dense: (input features + 1) × output units  ·  Embedding: V × "+dim,"formula"));
   if(experiment){
     formulas.append(table(["Dataset","CNN parameters","BiLSTM parameters"],["intent","emotion"].map(task=>[taskName[task],...metricsFor(task).map(r=>num(r.parameters))])));
   }
@@ -519,4 +524,4 @@ api("/api/status").then(status=>{
     $("model-error").hidden=false;
   }
 }).catch(()=>{});
-api("/api/experiment").then(data=>{experiment=data;$("run-seed").textContent="Seed "+data.settings.seed+" · saved experiment";$("run-seed").hidden=false;renderExperiment();}).catch(err=>{for(const e of document.querySelectorAll("[data-experiment-error]")){e.textContent=err.message;e.hidden=false;}});
+api("/api/experiment").then(data=>{experiment=data;$("run-seed").textContent="Seed "+data.settings.seed+" · "+(data.settings.embedding==="glove-wiki-gigaword-100"?"GloVe experiment":"saved experiment");$("run-seed").hidden=false;renderExperiment();}).catch(err=>{for(const e of document.querySelectorAll("[data-experiment-error]")){e.textContent=err.message;e.hidden=false;}});

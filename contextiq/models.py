@@ -14,9 +14,12 @@ def fit_vectorizer(texts):
     return vectorizer
 
 
-def build_model(architecture, vocab_size, num_classes):
+def build_model(architecture, vocab_size, num_classes, embedding_matrix=None):
     tokens = keras.Input(shape=(SEQUENCE_LENGTH,), dtype="int32", name="tokens")
-    x = layers.Embedding(vocab_size, EMBEDDING_DIM, mask_zero=architecture == "bilstm")(tokens)
+    dim = EMBEDDING_DIM if embedding_matrix is None else embedding_matrix.shape[1]
+    initializer = "uniform" if embedding_matrix is None else keras.initializers.Constant(embedding_matrix)
+    x = layers.Embedding(vocab_size, dim, embeddings_initializer=initializer,
+                         mask_zero=architecture == "bilstm")(tokens)
     if architecture == "cnn":
         x = keras.ops.where(keras.ops.expand_dims(keras.ops.not_equal(tokens, 0), -1), x, 0.0)
         x = layers.Conv1D(128, 3, padding="same", activation="relu")(x)

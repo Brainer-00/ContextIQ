@@ -70,14 +70,19 @@ app = create_app()
 
 
 if __name__ == "__main__":
+    import argparse
     import uvicorn
 
-    paths = [DEFAULT_ROOT / task / arch / "model.keras" for task in TASKS for arch in ARCHITECTURES]
+    parser = argparse.ArgumentParser(description="Run ContextIQ locally.")
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    root = parser.parse_args().root.resolve()
+
+    paths = [root / task / arch / "model.keras" for task in TASKS for arch in ARCHITECTURES]
     if all(path.is_file() for path in paths):
         try:
             print("Loading saved models…", flush=True)
-            analyze_message("My bank transfer is pending.", DEFAULT_ROOT)
+            analyze_message("My bank transfer is pending.", root)
         except Exception as exc:
             log.exception("Startup model check failed")
             raise SystemExit("Model startup failed. Run python -m validation.preflight for details.") from exc
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(create_app(root), host="127.0.0.1", port=8000)

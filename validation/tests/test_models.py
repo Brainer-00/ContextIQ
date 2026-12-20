@@ -39,3 +39,14 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(scores["cnn"].shape, (2, 2))
         self.assertEqual(scores["bilstm"].shape, (2, 2))
         np.testing.assert_allclose(coverage, [1.0, 2 / 3])
+
+    def test_pretrained_embedding_initialization(self):
+        from contextiq.models import build_model
+
+        matrix = np.random.default_rng(42).normal(size=(7, 100)).astype("float32")
+        for architecture in ("cnn", "bilstm"):
+            model = build_model(architecture, 7, 2, matrix)
+            embedding = next(layer for layer in model.layers if layer.__class__.__name__ == "Embedding")
+            np.testing.assert_allclose(embedding.get_weights()[0], matrix)
+            self.assertTrue(embedding.trainable)
+            model.train_on_batch(np.array([[2, 3] + [0] * 46]), np.array([1]))
