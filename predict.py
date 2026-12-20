@@ -79,56 +79,71 @@ def vocabulary_coverage(tokens):
     return float(np.mean(nonpadding != 1)) if nonpadding.size else 0.0
 
 
+def predict_task(models, messages):
+    """Return raw probabilities and per-message vocabulary coverage for one task."""
+    import tensorflow as tf
+
+    text = tf.constant(messages)
+    tokens = models[ARCHITECTURES[0]][2](text).numpy()
+    coverage = np.array([vocabulary_coverage(row) for row in tokens])
+    probabilities = {}
+    for architecture, (model, labels, _) in models.items():
+        scores = model(text, training=False).numpy()
+        if (scores.shape != (len(messages), len(labels)) or not np.isfinite(scores).all()
+                or (scores < 0).any() or (scores > 1).any()
+                or not np.allclose(scores.sum(axis=1), 1, atol=1e-4)):
+            raise ValueError(f"Invalid scores from {architecture}.")
+        probabilities[architecture] = scores
+    return probabilities, coverage
+
+
+def top_candidates(probabilities, labels):
+    return {
+        architecture: [{"label": labels[i], "score": float(scores[i])}
+                       for i in scores.argsort()[-3:][::-1]]
+        for architecture, scores in probabilities.items()
+    }
+
+
 def predict_message(message, root=DEFAULT_ROOT):
     message = validate_message(message)
-
-    import tensorflow as tf
     result, coverage = {}, {}
-    text = tf.constant([message])
     for task, models in load_models(Path(root).resolve()).items():
-        result[task] = {}
-        vectorizer = models[ARCHITECTURES[0]][2]
-        coverage[task] = vocabulary_coverage(vectorizer(text).numpy())
-        for architecture, (model, labels, _) in models.items():
-            probabilities = model(text, training=False).numpy()[0]
-            if (probabilities.shape != (len(labels),) or not np.isfinite(probabilities).all() or (probabilities < 0).any()
-                    or (probabilities > 1).any() or not np.isclose(probabilities.sum(), 1, atol=1e-4)):
-                raise ValueError(f"Invalid scores from {task}/{architecture}.")
-            top = probabilities.argsort()[-3:][::-1]
-            result[task][architecture] = [
-                {"label": labels[i], "score": float(probabilities[i])} for i in top
-            ]
+        scores, known = predict_task(models, [message])
+        result[task] = top_candidates({arch: values[0] for arch, values in scores.items()}, models["cnn"][1])
+        coverage[task] = float(known[0])
     return result, coverage
+
+
+def review_task(task, message, predictions, coverage):
+    cnn, bilstm = (predictions[name] for name in ARCHITECTURES)
+    label = cnn[0]["label"]
+    if not 0 <= coverage <= 1:
+        raise ValueError(f"Invalid vocabulary coverage for {task}.")
+    if coverage < MIN_KNOWN_FRACTION:
+        reason = "Too many words are unfamiliar to the training vocabulary."
+    elif task == "intent" and not BANKING_WORDS.search(message):
+        reason = "No clear banking context. The intent may be outside the supported domain."
+    elif label != bilstm[0]["label"]:
+        reason = "The two architectures disagree on the leading class."
+    elif min(cnn[0]["score"], bilstm[0]["score"]) < MIN_SCORE:
+        reason = "At least one model has a low leading score."
+    elif min(cnn[0]["score"] - cnn[1]["score"], bilstm[0]["score"] - bilstm[1]["score"]) < MIN_MARGIN:
+        reason = "At least one model has closely competing classes."
+    else:
+        reason = None
+    return {
+        "status": "review" if reason else "suggested",
+        "label": None if reason else label,
+        "reason": reason,
+        "models": predictions,
+        "vocabulary_coverage": coverage,
+    }
 
 
 def review_predictions(message, predictions, coverage):
     message = validate_message(message)
-    decisions = {}
-    for task in TASKS:
-        cnn, bilstm = (predictions[task][name] for name in ARCHITECTURES)
-        label = cnn[0]["label"]
-        if not 0 <= coverage[task] <= 1:
-            raise ValueError(f"Invalid vocabulary coverage for {task}.")
-        if coverage[task] < MIN_KNOWN_FRACTION:
-            reason = "Too many words are unfamiliar to the training vocabulary."
-        elif task == "intent" and not BANKING_WORDS.search(message):
-            reason = "No clear banking context. The intent may be outside the supported domain."
-        elif label != bilstm[0]["label"]:
-            reason = "The two architectures disagree on the leading class."
-        elif min(cnn[0]["score"], bilstm[0]["score"]) < MIN_SCORE:
-            reason = "At least one model has a low leading score."
-        elif min(cnn[0]["score"] - cnn[1]["score"], bilstm[0]["score"] - bilstm[1]["score"]) < MIN_MARGIN:
-            reason = "At least one model has closely competing classes."
-        else:
-            reason = None
-        decisions[task] = {
-            "status": "review" if reason else "suggested",
-            "label": None if reason else label,
-            "reason": reason,
-            "models": predictions[task],
-            "vocabulary_coverage": coverage[task],
-        }
-    return decisions
+    return {task: review_task(task, message, predictions[task], coverage[task]) for task in TASKS}
 
 
 def analyze_message(message, root=DEFAULT_ROOT):

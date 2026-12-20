@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from data import prepare_splits, text_key
+from data import prepare_splits, split_fingerprints, text_key
 
 
 class DataTests(unittest.TestCase):
@@ -16,6 +16,15 @@ class DataTests(unittest.TestCase):
         self.assertEqual(splits["train"].text.tolist(), ["new"])
         self.assertEqual(splits["validation"].text.tolist(), ["Validation"])
         self.assertEqual(audit["train"]["removed"], 5)
+
+    def test_split_fingerprints_detect_text_and_label_changes(self):
+        frame = pd.DataFrame({"text": ["one", "two"], "label": [0, 1]})
+        initial = split_fingerprints({"test": frame})
+        self.assertEqual(initial, split_fingerprints({"test": frame.copy()}))
+        changed = frame.copy()
+        changed.loc[0, "label"] = 1
+        self.assertNotEqual(initial, split_fingerprints({"test": changed}))
+        self.assertNotEqual(initial, split_fingerprints({"test": frame.iloc[::-1]}))
 
     def test_stratified_split(self):
         frame = pd.DataFrame({"text": [f"sample {i}" for i in range(40)], "label": [i % 2 for i in range(40)]})

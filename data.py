@@ -1,3 +1,5 @@
+import hashlib
+import json
 import string
 
 import pandas as pd
@@ -43,6 +45,16 @@ def prepare_splits(frames, seed=42):
     for name, frame in frames.items():
         audit.setdefault(name, {})["kept"] = len(frame)
     return frames, audit
+
+
+def split_fingerprints(frames):
+    fingerprints = {}
+    for name, frame in frames.items():
+        digest = hashlib.sha256()
+        for text, label in frame[["text", "label"]].itertuples(index=False, name=None):
+            digest.update((json.dumps([text, int(label)], ensure_ascii=False) + "\n").encode("utf-8"))
+        fingerprints[name] = digest.hexdigest()
+    return fingerprints
 
 
 def load_task(task, seed=42):

@@ -66,7 +66,7 @@ Use `--task intent` or `--task emotion` to run one task at a time. The training 
 
 ## Outputs
 
-Each experiment creates a settings file, split audit and class counts, fitted model files, label maps, metrics table, per-class reports, confusion matrices, learning curves, comparative metric bars, and misclassified examples. Model exports include the fitted vectorizer so the prediction pipeline accepts raw text. New training runs evaluate the exported model directly on held-out raw text, checking that the artifact used for inference matches the evaluated model.
+Each experiment creates a settings file, split audit and class counts, split fingerprints, fitted model files, label maps, metrics table, per-class reports, confusion matrices, learning curves, comparative metric bars, and misclassified examples. Fingerprints are hashes of the exact ordered text/label records; older saved runs do not have them. Model exports include the fitted vectorizer so the prediction pipeline accepts raw text. New training runs evaluate the exported model directly on held-out raw text, checking that the artifact used for inference matches the evaluated model.
 
 The saved experiment is intentionally kept outside Git (including trained weights and raw dataset examples). Extract the backed-up `seed42` directory under `runs/` so the UI can read the original metrics and artifacts. Do not upload the raw examples or model files to a public repository without checking dataset licensing and privacy.
 
@@ -93,13 +93,48 @@ Install the UI dependencies separately; training and inference modules remain in
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The app runs on the local machine only and does not transmit messages to external services. The first inference loads the four saved models; subsequent requests reuse them. No training or external AI API is required.
 
-The UI contains the message analyzer, model comparison, training curves with restored checkpoint markers, dataset distributions and split checks, confusion matrices, per-class metrics, and architecture formulas. All experimental data is read from the saved run, not hardcoded. The service checks that class counts, reports, training histories and confusion-matrix accuracy agree with the saved metrics before showing them.
+The UI contains the message analyzer, model comparison, reliability analysis, training curves with restored checkpoint markers, dataset distributions and split checks, confusion matrices, per-class breakdowns, and architecture formulas. All experimental data is read from the saved run, not hardcoded. The service checks that class counts, reports, training histories, misclassification records and confusion-matrix accuracy agree with the saved metrics before showing them. Reliability panels match saved misclassification records by exact text and true class, and count high-score errors without implying that the scores are calibrated. Dataset examples are not returned by the experiment API.
 
 ## Prediction limitations
 
-The classifiers are closed-set models, not generative language models. They can still predict incorrect classes, including with high softmax scores. The decision layer is a conservative, **unvalidated heuristic**, not a calibrated classifier: banking intent requires a banking-related term, both models must agree, each leading score must be at least 0.70 and each leading-versus-runner-up margin at least 0.45. Each task also requires at least 60% of non-padding tokens to be recognized by its saved training vocabulary. The latter is an additional heuristic, not an English-language detector or calibrated confidence score. Otherwise the suggested class is withheld and the raw top-three scores are shown for review. The domain check is lexical and can miss valid messages or accept unrelated ones mentioning banking. Emotion predictions describe text patterns, have no neutral label, and are not a determination of a person's actual feelings. Inputs exceeding 48 whitespace-separated words or 2,000 characters are rejected rather than silently truncated. The analyzer normalizes whitespace before inference. Use this as an educational research tool, not automatic customer support routing or financial advice.
+The classifiers are closed-set models, not generative language models. They can still predict incorrect classes, including with high softmax scores. The decision layer is a conservative heuristic, not a calibrated classifier: banking intent requires a banking-related term, both models must agree, each leading score must be at least 0.70 and each leading-versus-runner-up margin at least 0.45. Each task also requires at least 60% of non-padding tokens to be recognized by its saved training vocabulary. The latter is an additional heuristic, not an English-language detector or calibrated confidence score. Otherwise the suggested class is withheld and the raw top-three scores are shown for review. The domain check is lexical and can miss valid messages or accept unrelated ones mentioning banking. Emotion predictions describe text patterns, have no neutral label, and are not a determination of a person's actual feelings. Inputs exceeding 48 whitespace-separated words or 2,000 characters are rejected rather than silently truncated. The analyzer normalizes whitespace before inference. Use this as an educational research tool, not automatic customer support routing or financial advice.
 
-The saved test metrics measure the individual trained models, not the agreement-and-abstention rules. A single seed does not establish statistical superiority or generalization to new domains.
+The original saved test metrics measure individual trained models, not the agreement-and-abstention rules. Supplemental review measurements are separate and appear only after running the benchmark. A single seed does not establish statistical superiority or generalization to new domains.
+
+## Evaluate the existing models without retraining
+
+Run these from the project directory using the same virtual environment as the application:
+
+```powershell
+python benchmark.py --scenarios-only
+python benchmark.py
+```
+
+The first command tests a small, hand-written suite (including ambiguity, unrelated topics containing banking terms, typos and explicit emotion) using only local model files. The second additionally downloads the original datasets if needed, recreates the cleaned splits, checks label maps and class counts, compares test predictions against both saved confusion matrices, and measures the review layer on validation and test data. New training runs also verify exact split fingerprints. A legacy run without fingerprints cannot prove exact split identity; a mismatch in test predictions stops the full evaluation rather than publishing inconsistent results.
+
+The resulting `scenario_results.json` and `review_results.json` are saved in the run folder. Refresh the Reliability page to see them. They are tied to the model files, evaluation data and review code by hashes; stale results are not displayed. No weights are modified.
+
+- **Coverage:** suggested messages / all evaluated messages, including invalid inputs sent to review.
+- **Suggested accuracy:** correct suggestions / suggested messages. Undefined if none are suggested.
+- **Wrong suggestions:** suggested labels that differ from the test label.
+- **Challenge expectations:** examples with an expected label or an expected review state; these are illustrative scenarios, not an independent estimate of generalization.
+
+Keep thresholds fixed while evaluating on the test set. If tuning them, use validation data only, then evaluate on the held-out test split without further adjustment. The challenge suite is not a tuning target.
+
+## Is more training needed?
+
+The preserved experiment has early-stopped checkpoints for all four models. Additional epochs with the same configuration are unlikely to resolve the observed validation-loss increases. CNN led both tasks in macro F1, but this is one seed.
+
+For a stronger scientific comparison, repeat the **same protocol** before changing hyperparameters:
+
+```bash
+python train.py --task both --seed 43
+python train.py --task both --seed 44
+```
+
+Keep seed 42 untouched. Verify that test fingerprints match between the new runs, then compare mean and sample standard deviation of test macro F1 and accuracy across seeds. Report seed 42 as a legacy run without a fingerprint. Repeated seeds measure variability, not out-of-domain accuracy. Do not pick a winning seed by test score.
+
+If banking emotion classification is the eventual product goal, a separately labeled banking-emotion dataset with a neutral/other class would address the current domain and label-set mismatch. It changes the task; treat that as a separate experiment, not an undisclosed augmentation of these results.
 
 ## Demo verification
 

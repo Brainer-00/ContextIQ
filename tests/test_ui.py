@@ -2,6 +2,7 @@ import importlib.util
 import tempfile
 import shutil
 import csv
+import json
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -54,6 +55,12 @@ class UITests(unittest.TestCase):
         self.assertEqual(len(data["metrics"]), 4)
         self.assertEqual(len(data["tasks"]["intent"]["counts"]), 77)
         self.assertEqual(len(data["tasks"]["emotion"]["counts"]), 6)
+        for task in ("intent", "emotion"):
+            entry = data["tasks"][task]
+            self.assertEqual(sum(entry["reliability"]["outcomes"].values()), entry["audit"]["test"]["kept"])
+            self.assertEqual(len(entry["models"]["cnn"]["matrix"]), len(entry["counts"]))
+            self.assertNotIn("misclassified", entry)
+        self.assertIn("review_evaluation", data)
         self.assertEqual(client.get("/api/confusion/intent/cnn").status_code, 200)
 
     def test_analyze_success_passes_review_result(self):
@@ -77,6 +84,44 @@ class UITests(unittest.TestCase):
             writer = csv.DictWriter(file, fieldnames=rows[0].keys())
             writer.writeheader()
             writer.writerows(rows)
+        with self.assertLogs("ui.app", level="ERROR"):
+            response = self.client.get("/api/experiment")
+        self.assertEqual(response.status_code, 503)
+
+    @unittest.skipUnless((DEFAULT_ROOT / "metrics.csv").is_file(), "Saved experiment not available")
+    def test_stale_supplemental_results_are_not_displayed(self):
+        from reliability import decision_summary
+
+        root = Path(self.folder.name)
+        shutil.copytree(DEFAULT_ROOT, root, dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.keras", "*.png"))
+        original = self.client.get("/api/experiment").json()
+        review = {}
+        for task, entry in original["tasks"].items():
+            review[task] = {"fingerprints_verified": False}
+            for split in ("validation", "test"):
+                total = entry["audit"][split]["kept"]
+                review[task][split] = {**decision_summary([None] * total, ["example"] * total), "invalid_inputs": 0}
+        file = root / "review_results.json"
+        signature = {"test": "matching"}
+        file.write_text(json.dumps({"signature": signature, "results": review}), encoding="utf-8")
+        with patch("experiment.source_signature", return_value=signature):
+            response = self.client.get("/api/experiment")
+            self.assertEqual(response.json()["review_evaluation"]["review_results"], review)
+        with patch("experiment.source_signature", return_value={"test": "different"}):
+            response = self.client.get("/api/experiment")
+            self.assertIsNone(response.json()["review_evaluation"]["review_results"])
+
+    @unittest.skipUnless((DEFAULT_ROOT / "metrics.csv").is_file(), "Saved experiment not available")
+    def test_corrupted_error_records_are_rejected(self):
+        root = Path(self.folder.name)
+        shutil.copytree(DEFAULT_ROOT, root, dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.keras", "*.png"))
+        path = root / "intent" / "cnn" / "misclassified.csv"
+        with path.open(newline="", encoding="utf-8") as file:
+            rows = list(csv.DictReader(file))
+        with path.open("w", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+            writer.writeheader()
+            writer.writerows(rows[1:])
         with self.assertLogs("ui.app", level="ERROR"):
             response = self.client.get("/api/experiment")
         self.assertEqual(response.status_code, 503)

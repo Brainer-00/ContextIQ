@@ -23,60 +23,83 @@
  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></symbol>
  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13.4A9 9 0 1 1 10.6 3.1a7 7 0 0 0 10.3 10.3Z"/></symbol>
  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+
+ <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.5-4a8.5 8.5 0 1 1 15.5-4.5Z"/><path d="M8 10h8M8 14h5"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+ <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></symbol>
+ <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 7h16l-4-4m4 14H4l4 4M20 7l-4 4M4 17l4-4"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 8.6c0 4.2-8.8 9.5-8.8 9.5S3.2 12.8 3.2 8.6a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/></symbol>
+ <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M18 8v2c0 3-3 5-6 5H6"/></symbol>
+ <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 13 2 2 4-4"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+ <symbol id="i-hash" viewBox="0 0 24 24"><path d="m10 3-4 18M18 3l-4 18M4 9h17M3 15h17"/></symbol>
+ <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
 <aside class="sidebar">
  <a href="#analyzer" class="brand"><img src="/assets/logo.svg" alt=""><span>Context<span class="brand-iq">IQ</span><small>Research console</small></span></a>
  <nav aria-label="Main navigation">
-  <a href="#analyzer" class="nav-link active" data-view="analyzer"><svg><use href="#i-analyze"/></svg>Message analyzer</a>
-  <a href="#comparison" class="nav-link" data-view="comparison"><svg><use href="#i-compare"/></svg>Model comparison</a>
-  <a href="#training" class="nav-link" data-view="training"><svg><use href="#i-line"/></svg>Training analysis</a>
-  <a href="#datasets" class="nav-link" data-view="datasets"><svg><use href="#i-data"/></svg>Datasets</a>
-  <a href="#architecture" class="nav-link" data-view="architecture"><svg><use href="#i-network"/></svg>Architecture</a>
+  <a href="#analyzer" class="nav-link active" data-view="analyzer"><svg aria-hidden="true"><use href="#i-analyze"/></svg>Message analyzer</a>
+  <a href="#comparison" class="nav-link" data-view="comparison"><svg aria-hidden="true"><use href="#i-compare"/></svg>Model comparison</a>
+  <a href="#reliability" class="nav-link" data-view="reliability"><svg aria-hidden="true"><use href="#i-target"/></svg>Reliability</a>
+  <a href="#training" class="nav-link" data-view="training"><svg aria-hidden="true"><use href="#i-line"/></svg>Training analysis</a>
+  <a href="#datasets" class="nav-link" data-view="datasets"><svg aria-hidden="true"><use href="#i-data"/></svg>Datasets</a>
+  <a href="#architecture" class="nav-link" data-view="architecture"><svg aria-hidden="true"><use href="#i-network"/></svg>Architecture</a>
  </nav>
 </aside>
 <div class="workspace">
  <header class="topbar"><div class="crumb">ContextIQ <span>/</span> <strong id="breadcrumb">Message analyzer</strong></div><button id="theme" class="icon-button" type="button" aria-label="Switch theme"><svg aria-hidden="true"><use href="#i-moon"/></svg><span id="theme-label">Dark mode</span></button></header>
  <main id="main" tabindex="-1">
   <section id="analyzer" class="view">
-   <div class="page-heading"><div><h1>Message analyzer</h1><p>Compare two trained models on the same banking message.</p></div><span class="tag"><svg aria-hidden="true"><use href="#i-network"/></svg> 77 intents · 6 emotions</span></div>
+   <div class="page-heading"><div><h1 class="page-title"><svg aria-hidden="true"><use href="#i-analyze"/></svg>Message analyzer</h1><p>Compare two trained models on the same banking message.</p></div><span class="tag"><svg aria-hidden="true"><use href="#i-network"/></svg> 77 intents · 6 emotions</span></div>
    <div id="model-error" class="inline-alert" role="alert" hidden></div>
    <div class="analyzer-layout">
-    <section class="panel editor"><div class="panel-heading"><h2>Customer message</h2><span class="muted small">English</span></div>
+    <section class="panel editor"><div class="panel-heading"><h2 class="icon-title"><svg aria-hidden="true"><use href="#i-message"/></svg>Customer message</h2><span class="muted small">English</span></div>
      <form id="message-form"><label class="sr-only" for="message">Customer message</label><textarea id="message" rows="4" maxlength="2000" placeholder="Enter a banking-related customer message…" required></textarea>
-     <div class="editor-meta"><span id="word-count">0 / 48 words</span><button type="button" class="text-button" id="clear-message">Clear</button></div>
-     <button class="primary" id="analyze-button" type="submit">Analyze message <svg><use href="#i-arrow"/></svg></button>
+     <div class="editor-meta"><span id="word-count">0 / 48 words</span><button type="button" class="text-button" id="clear-message"><svg aria-hidden="true"><use href="#i-trash"/></svg>Clear</button></div>
+     <button class="primary" id="analyze-button" type="submit">Analyze message <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
      <p id="form-error" class="error" role="alert" hidden></p></form>
      <div class="examples"><h3>Try an example</h3><div id="examples"></div></div>
     </section>
-    <section class="panel review-panel" aria-live="polite" id="review-panel"><div class="panel-heading"><h2>Suggested classification</h2></div>
+    <section class="panel review-panel" aria-live="polite" id="review-panel"><div class="panel-heading"><h2 class="icon-title"><svg aria-hidden="true"><use href="#i-target"/></svg>Suggested classification</h2></div>
       <div class="empty" id="empty-result"><div class="empty-graphic"><svg viewBox="0 0 208 118" fill="none" aria-hidden="true"><rect x="12" y="20" width="76" height="34" rx="7" fill="currentColor" opacity=".08"/><rect x="120" y="20" width="76" height="34" rx="7" fill="currentColor" opacity=".08"/><path d="M50 54v18h54m54-18v18h-54v20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="73" y="90" width="62" height="23" rx="6" fill="currentColor" opacity=".12"/><path d="M24 37h48m60 0h48" stroke="currentColor" stroke-linecap="round" stroke-width="3" opacity=".4"/><circle cx="104" cy="72" r="4" fill="currentColor"/></svg></div><h3>No message analyzed</h3><p>Enter a message to see both predictions and whether they support a suggested class.</p></div>
       <div id="decision-results" hidden></div>
     </section>
    </div>
-   <section class="panel raw-panel" id="raw-panel" hidden><div class="panel-heading"><div><h2>Model outputs</h2><p class="muted small">Top three classes per model. Scores are not calibrated probabilities of correctness.</p></div></div><div id="raw-results"></div></section>
-   <div class="notice"><svg><use href="#i-info"/></svg><p>Intent is limited to banking. Emotion labels describe text patterns, not a person's actual emotional state; no neutral class is available. Suggestions can be wrong, even when both models agree.</p></div>
+   <section class="panel raw-panel" id="raw-panel" hidden><div class="panel-heading"><div><h2 class="icon-title"><svg aria-hidden="true"><use href="#i-layers"/></svg>Model outputs</h2><p class="muted small">Top three classes per model. Scores are not calibrated probabilities of correctness.</p></div></div><div id="raw-results"></div></section>
+   <div class="notice"><svg aria-hidden="true"><use href="#i-info"/></svg><p>Intent is limited to banking. Emotion labels describe text patterns, not a person's actual emotional state; no neutral class is available. Suggestions can be wrong, even when both models agree.</p></div>
   </section>
   <section id="comparison" class="view" hidden>
-   <div class="page-heading"><div><h1>Model comparison</h1><p>Held-out test performance and computational cost.</p></div><span class="tag" id="run-seed" hidden></span></div>
+   <div class="page-heading"><div><h1 class="page-title"><svg aria-hidden="true"><use href="#i-compare"/></svg>Model comparison</h1><p>Held-out test performance and computational cost.</p></div><span class="tag" id="run-seed" hidden></span></div>
    <div data-experiment-error class="inline-alert" role="alert" hidden></div>
    <div class="toolbar"><div class="segmented" aria-label="Dataset" data-task-control></div><div class="legend"><span class="dot cnn"></span>1D CNN <span class="dot bilstm"></span>BiLSTM</div></div>
    <div id="comparison-content"></div>
   </section>
+  <section id="reliability" class="view" hidden>
+   <div class="page-heading"><div><h1 class="page-title"><svg aria-hidden="true"><use href="#i-target"/></svg>Reliability</h1><p>Where the models succeed, disagree, and make confident mistakes.</p></div></div>
+   <div data-experiment-error class="inline-alert" role="alert" hidden></div>
+   <div class="toolbar"><div class="segmented" aria-label="Dataset" data-task-control></div></div>
+   <div id="reliability-content" class="stack"></div>
+  </section>
   <section id="training" class="view" hidden>
-   <div class="page-heading"><div><h1>Training analysis</h1><p>Inspect the learning curves and the restored checkpoint.</p></div></div>
+   <div class="page-heading"><div><h1 class="page-title"><svg aria-hidden="true"><use href="#i-line"/></svg>Training analysis</h1><p>Inspect the learning curves and the restored checkpoint.</p></div></div>
    <div data-experiment-error class="inline-alert" role="alert" hidden></div>
    <div class="toolbar"><div class="segmented" aria-label="Dataset" data-task-control></div><div class="legend"><span class="dot cnn"></span>1D CNN <span class="dot bilstm"></span>BiLSTM</div></div>
    <div id="training-content"></div>
   </section>
   <section id="datasets" class="view" hidden>
-   <div class="page-heading"><div><h1>Datasets</h1><p>Class distributions, data splits and classification errors.</p></div></div>
+   <div class="page-heading"><div><h1 class="page-title"><svg aria-hidden="true"><use href="#i-data"/></svg>Datasets</h1><p>Class distributions, data splits and classification errors.</p></div></div>
    <div data-experiment-error class="inline-alert" role="alert" hidden></div>
    <div class="toolbar"><div class="segmented" aria-label="Dataset" data-task-control></div><div class="segmented" id="dataset-model" aria-label="Confusion matrix architecture"></div></div>
    <div id="dataset-content"></div>
   </section>
   <section id="architecture" class="view" hidden>
-   <div class="page-heading"><div><h1>Architecture</h1><p>Two approaches to learning from text, with identical preprocessing and classifier settings.</p></div></div>
+   <div class="page-heading"><div><h1 class="page-title"><svg aria-hidden="true"><use href="#i-network"/></svg>Architecture</h1><p>Two approaches to learning from text, with identical preprocessing and classifier settings.</p></div></div>
    <div id="architecture-content"></div>
   </section>
  </main>

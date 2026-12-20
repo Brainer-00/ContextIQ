@@ -1,0 +1,131 @@
+"""Measure review coverage on the held-out splits and a small hand-written challenge suite."""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from data import load_task, split_fingerprints
+from experiment import experiment_data
+from predict import (
+    ARCHITECTURES, DEFAULT_ROOT, TASKS, analyze_message, load_models,
+    predict_task, review_task, top_candidates, validate_message,
+)
+from reliability import decision_summary, source_signature
+
+SCENARIOS = Path(__file__).resolve().parent / "benchmarks" / "scenarios.json"
+BATCH_SIZE = 128
+
+
+def evaluate_split(task, frame, models, expected_matrix=None):
+    labels = models["cnn"][1]
+    matrices = {arch: np.zeros((len(labels), len(labels)), dtype=int) for arch in ARCHITECTURES}
+    decisions, expected = [], []
+    invalid = 0
+    for start in range(0, len(frame), BATCH_SIZE):
+        batch = frame.iloc[start:start + BATCH_SIZE]
+        messages = batch.text.tolist()
+        truth = batch.label.to_numpy()
+        scores, known = predict_task(models, messages)
+        for arch in ARCHITECTURES:
+            np.add.at(matrices[arch], (truth, scores[arch].argmax(axis=1)), 1)
+        # Production inference normalizes whitespace and rejects unsupported lengths.
+        normalized = []
+        for message in messages:
+            try:
+                normalized.append(validate_message(message))
+            except ValueError:
+                normalized.append(None)
+        changed = [i for i, text in enumerate(normalized) if text is not None and text != messages[i]]
+        if changed:
+            updated, updated_known = predict_task(models, [normalized[i] for i in changed])
+            known[changed] = updated_known
+            for arch in ARCHITECTURES:
+                scores[arch][changed] = updated[arch]
+        for i, message in enumerate(normalized):
+            expected.append(labels[truth[i]])
+            if message is None:
+                invalid += 1
+                decisions.append(None)
+                continue
+            candidates = top_candidates({arch: scores[arch][i] for arch in ARCHITECTURES}, labels)
+            decisions.append(review_task(task, message, candidates, float(known[i]))["label"])
+    if expected_matrix:
+        for arch in ARCHITECTURES:
+            if not np.array_equal(matrices[arch], expected_matrix[arch]):
+                raise ValueError(f"{task}/{arch}: reconstructed test predictions differ from the saved matrix.")
+    return {**decision_summary(decisions, expected), "invalid_inputs": invalid}
+
+
+def verify_splits(root, task, frames, labels, artifacts, models):
+    if labels != models["cnn"][1]:
+        raise ValueError(f"{task}: dataset labels differ from the saved label map.")
+    for split, frame in frames.items():
+        actual = frame.label.value_counts().reindex(range(len(labels)), fill_value=0).tolist()
+        if actual != [r[split] for r in artifacts["counts"]]:
+            raise ValueError(f"{task}/{split}: dataset class counts differ from the saved run.")
+    fingerprint_file = root / task / "split_fingerprints.json"
+    if fingerprint_file.is_file():
+        if json.loads(fingerprint_file.read_text(encoding="utf-8")) != split_fingerprints(frames):
+            raise ValueError(f"{task}: dataset fingerprints differ from the saved run.")
+        return True
+    return False
+
+
+def run_scenarios(root):
+    cases = json.loads(SCENARIOS.read_text(encoding="utf-8"))
+    models = load_models(root)
+    results = []
+    for case in cases:
+        prediction = analyze_message(case["message"], root)
+        for task in TASKS:
+            if task not in case:
+                continue
+            expected = case[task]
+            if expected is not None and expected not in models[task]["cnn"][1]:
+                raise ValueError(f"Unknown scenario label: {expected}")
+            result = prediction[task]
+            results.append({
+                "message": case["message"], "task": task, "expected": expected,
+                "suggested": result["label"], "passed": expected == result["label"],
+                "models": {arch: result["models"][arch][0] for arch in ARCHITECTURES},
+            })
+    return results
+
+
+def write_result(path, result, signature):
+    pending = path.with_suffix(".tmp")
+    pending.write_text(json.dumps({"signature": signature, "results": result}, indent=2), encoding="utf-8")
+    pending.replace(path)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    parser.add_argument("--scenarios-only", action="store_true", help="Skip dataset downloads and full split evaluation.")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    signature = source_signature(root)
+    artifacts = experiment_data(root)
+    models = load_models(root)
+    scenarios = run_scenarios(root)
+    write_result(root / "scenario_results.json", scenarios, signature)
+    print(f"Challenge suite: {sum(row['passed'] for row in scenarios)}/{len(scenarios)} expectations met.")
+    if args.scenarios_only:
+        return
+    results = {}
+    for task in TASKS:
+        frames, labels, _ = load_task(task, int(artifacts["settings"]["seed"]))
+        saved = artifacts["tasks"][task]
+        verified = verify_splits(root, task, frames, labels, saved, models[task])
+        matrices = {arch: saved["models"][arch]["matrix"] for arch in ARCHITECTURES}
+        results[task] = {"fingerprints_verified": verified}
+        for split in ("validation", "test"):
+            print(f"Evaluating {task}/{split} ({len(frames[split])} messages)…", flush=True)
+            results[task][split] = evaluate_split(task, frames[split], models[task], matrices if split == "test" else None)
+            print(json.dumps(results[task][split], indent=2))
+    write_result(root / "review_results.json", results, signature)
+
+
+if __name__ == "__main__":
+    main()

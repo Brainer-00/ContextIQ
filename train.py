@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import tensorflow as tf
 
-from data import load_task
+from data import load_task, split_fingerprints
 from evaluate import evaluate_model, plot_comparison
 from models import build_model, export_model, fit_vectorizer
 
@@ -19,6 +19,7 @@ def train_task(task, root, seed, epochs, batch_size):
     task_dir.mkdir(parents=True, exist_ok=True)
     (task_dir / "labels.json").write_text(json.dumps(labels, indent=2))
     (task_dir / "split_audit.json").write_text(json.dumps(audit, indent=2))
+    (task_dir / "split_fingerprints.json").write_text(json.dumps(split_fingerprints(frames), indent=2))
     counts = pd.DataFrame({name: frame.label.value_counts() for name, frame in frames.items()})
     counts.reindex(range(len(labels))).fillna(0).astype(int).set_axis(labels).to_csv(task_dir / "class_counts.csv")
     vectorizer = fit_vectorizer(tf.constant(frames["train"].text.tolist()))
