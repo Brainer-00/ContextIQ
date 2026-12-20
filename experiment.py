@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 from predict import ARCHITECTURES, TASKS
-from reliability import paired_outcomes, source_signature, validate_decision_summary
+from reliability import compare_confusion_matrices, paired_outcomes, source_signature, validate_decision_summary
 
 def read_csv(path):
     with path.open(encoding="utf-8", newline="") as file:
@@ -148,6 +148,12 @@ def supplemental_results(root, experiment):
                                 "Review evaluation split mismatch")
                         require(type(summary["invalid_inputs"]) is int and
                                 0 <= summary["invalid_inputs"] <= summary["reviewed"], "Invalid rejected input count")
+                    observed = payload[task]["test"].pop("observed_matrices")
+                    require(set(observed) == set(ARCHITECTURES), "Missing reconstructed test matrices")
+                    payload[task]["reproduction"] = {
+                        arch: compare_confusion_matrices(observed[arch], experiment["tasks"][task]["models"][arch]["matrix"])
+                        for arch in ARCHITECTURES
+                    }
             else:
                 cases_path = Path(__file__).resolve().parent / "benchmarks" / "scenarios.json"
                 expected = [(case["message"], task, case[task]) for case in read_json(cases_path)

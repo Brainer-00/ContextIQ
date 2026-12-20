@@ -58,6 +58,30 @@ def validate_decision_summary(summary):
         raise ValueError("Accuracy must be undefined when no classes are suggested.")
 
 
+def compare_confusion_matrices(observed, saved):
+    """Compare aggregate test counts without assuming identical example-level predictions."""
+    import numpy as np
+
+    actual, archived = np.asarray(observed), np.asarray(saved)
+    if (actual.ndim != 2 or actual.shape != archived.shape or actual.shape[0] != actual.shape[1]
+            or not np.issubdtype(actual.dtype, np.integer) or (actual < 0).any()
+            or not np.array_equal(actual.sum(axis=1), archived.sum(axis=1)) or not actual.sum()):
+        raise ValueError("Reconstructed test matrix has invalid dimensions or class support.")
+
+    def scores(matrix):
+        diagonal = matrix.diagonal()
+        denominator = matrix.sum(axis=0) + matrix.sum(axis=1)
+        f1 = np.divide(2 * diagonal, denominator, out=np.zeros(len(diagonal)), where=denominator != 0)
+        return {"accuracy": float(diagonal.sum() / matrix.sum()), "macro_f1": float(f1.mean())}
+
+    return {
+        "matches_saved": bool(np.array_equal(actual, archived)),
+        "minimum_count_shift": int(np.abs(actual - archived).sum() // 2),
+        "recomputed": scores(actual),
+        "saved": scores(archived),
+    }
+
+
 def source_signature(root):
     """Bind supplemental results to the model artifacts and exact review implementation."""
     import hashlib

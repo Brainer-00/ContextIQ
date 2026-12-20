@@ -309,11 +309,21 @@ function renderReliability() {
     reviewPanel.append(table(["Split","Coverage","Accuracy when suggested","Correct","Wrong","Withheld"],["validation","test"].map(split=>{
       const row=review[split];
       return [label(split),pct(row.coverage),row.suggested_accuracy===null?"—":pct(row.suggested_accuracy),num(row.correct),num(row.wrong),num(row.reviewed)];
-    })),element("p","Coverage is the fraction of inputs receiving a suggestion. Accuracy when suggested excludes withheld inputs. Test outcomes were checked against the saved confusion matrices. "+(review.fingerprints_verified?"Exact split fingerprints verified.":"This older run has no split fingerprints; counts and test predictions were checked instead."),"footnote"));
+    })),element("p","Coverage is the fraction of inputs receiving a suggestion. Accuracy when suggested excludes withheld inputs. The review metrics come from this benchmark run. "+(review.fingerprints_verified?"Exact split fingerprints verified.":"This older run has no split fingerprints; label maps and class counts match, but exact example identity is unverified."),"footnote"));
   } else {
     reviewPanel.append(element("p","No verified review-policy evaluation for this run yet. Run the benchmark to measure coverage and correctness without retraining.","muted"),element("div","python benchmark.py","formula"));
   }
   node.append(reviewPanel);
+  if(review?.reproduction) {
+    const reproduction=panel("Test reproduction","Archived training evaluation versus current inference","compare");
+    const models=["cnn","bilstm"];
+    const mismatch=models.some(arch=>!review.reproduction[arch].matches_saved);
+    reproduction.append(table(["Model","Archived accuracy","Current accuracy","Archived F1","Current F1","Matrix counts shifted"],models.map(arch=>{
+      const row=review.reproduction[arch];
+      return [archName[arch],pct(row.saved.accuracy),pct(row.recomputed.accuracy),pct(row.saved.macro_f1),pct(row.recomputed.macro_f1),num(row.minimum_count_shift)];
+    })),element("p",mismatch?"Different aggregate predictions. This can result from runtime numerical differences or changes in the reconstructed dataset or evaluation process. The archived metrics have not been replaced. Counts shifted are a lower bound on changes if the examples are identical.":"Both recomputed confusion matrices match the archived matrices; matching counts alone do not prove identical predictions for every example.","footnote"));
+    node.append(reproduction);
+  }
   const scenario=panel("Challenge messages","Hand-written expectations · not a statistical accuracy estimate","message");
   const cases=extra.scenario_results?.filter(row=>row.task===selectedTask);
   if(cases?.length) {

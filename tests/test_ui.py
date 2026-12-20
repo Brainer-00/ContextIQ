@@ -101,12 +101,18 @@ class UITests(unittest.TestCase):
             for split in ("validation", "test"):
                 total = entry["audit"][split]["kept"]
                 review[task][split] = {**decision_summary([None] * total, ["example"] * total), "invalid_inputs": 0}
+            review[task]["test"]["observed_matrices"] = {arch: entry["models"][arch]["matrix"] for arch in ("cnn", "bilstm")}
         file = root / "review_results.json"
         signature = {"test": "matching"}
         file.write_text(json.dumps({"signature": signature, "results": review}), encoding="utf-8")
         with patch("experiment.source_signature", return_value=signature):
             response = self.client.get("/api/experiment")
-            self.assertEqual(response.json()["review_evaluation"]["review_results"], review)
+            supplemental = response.json()["review_evaluation"]["review_results"]
+            self.assertIsNotNone(supplemental)
+            for task in review:
+                self.assertTrue(supplemental[task]["reproduction"]["cnn"]["matches_saved"])
+                self.assertEqual(supplemental[task]["test"]["total"], review[task]["test"]["total"])
+                self.assertNotIn("observed_matrices", supplemental[task]["test"])
         with patch("experiment.source_signature", return_value={"test": "different"}):
             response = self.client.get("/api/experiment")
             self.assertIsNone(response.json()["review_evaluation"]["review_results"])

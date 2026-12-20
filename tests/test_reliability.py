@@ -7,7 +7,7 @@ import pandas as pd
 
 from benchmark import SCENARIOS, evaluate_split
 from predict import DEFAULT_ROOT, TASKS, validate_message
-from reliability import decision_summary, paired_outcomes, validate_decision_summary
+from reliability import compare_confusion_matrices, decision_summary, paired_outcomes, validate_decision_summary
 
 
 def error(text, predicted, score):
@@ -54,8 +54,15 @@ class ReliabilityTests(unittest.TestCase):
             self.assertEqual(summary["suggested"], 2)
             self.assertEqual(summary["wrong"], 1)
             self.assertEqual(summary["invalid_inputs"], 1)
-            with self.assertRaisesRegex(ValueError, "differ"):
-                evaluate_split("intent", rows, models, {"cnn": [[1, 1], [1, 0]], "bilstm": matrices["bilstm"]})
+            observed = evaluate_split("intent", rows, models, {"cnn": [[1, 1], [1, 0]], "bilstm": matrices["bilstm"]})
+            comparison = compare_confusion_matrices(observed["observed_matrices"]["cnn"], [[1, 1], [1, 0]])
+            self.assertFalse(comparison["matches_saved"])
+            self.assertEqual(comparison["minimum_count_shift"], 1)
+            self.assertAlmostEqual(comparison["recomputed"]["accuracy"], 2 / 3)
+            self.assertAlmostEqual(comparison["saved"]["accuracy"], 1 / 3)
+            self.assertTrue(compare_confusion_matrices(matrices["cnn"], matrices["cnn"])["matches_saved"])
+            with self.assertRaisesRegex(ValueError, "class support"):
+                compare_confusion_matrices([[1, 0], [1, 0]], matrices["cnn"])
 
     def test_challenge_cases_have_valid_inputs_and_labels(self):
         cases = json.loads(SCENARIOS.read_text(encoding="utf-8"))

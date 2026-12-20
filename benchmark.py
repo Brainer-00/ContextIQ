@@ -11,7 +11,7 @@ from predict import (
     ARCHITECTURES, DEFAULT_ROOT, TASKS, analyze_message, load_models,
     predict_task, review_task, top_candidates, validate_message,
 )
-from reliability import decision_summary, source_signature
+from reliability import compare_confusion_matrices, decision_summary, source_signature
 
 SCENARIOS = Path(__file__).resolve().parent / "benchmarks" / "scenarios.json"
 BATCH_SIZE = 128
@@ -50,11 +50,16 @@ def evaluate_split(task, frame, models, expected_matrix=None):
                 continue
             candidates = top_candidates({arch: scores[arch][i] for arch in ARCHITECTURES}, labels)
             decisions.append(review_task(task, message, candidates, float(known[i]))["label"])
-    if expected_matrix:
+    summary = {**decision_summary(decisions, expected), "invalid_inputs": invalid}
+    if expected_matrix is not None:
+        summary["observed_matrices"] = {}
         for arch in ARCHITECTURES:
-            if not np.array_equal(matrices[arch], expected_matrix[arch]):
-                raise ValueError(f"{task}/{arch}: reconstructed test predictions differ from the saved matrix.")
-    return {**decision_summary(decisions, expected), "invalid_inputs": invalid}
+            comparison = compare_confusion_matrices(matrices[arch], expected_matrix[arch])
+            if not comparison["matches_saved"]:
+                print(f"NOTICE: {task}/{arch} differs from the archived matrix.", flush=True)
+            print(f"{task}/{arch}: " + json.dumps(comparison), flush=True)
+            summary["observed_matrices"][arch] = matrices[arch].tolist()
+    return summary
 
 
 def verify_splits(root, task, frames, labels, artifacts, models):
@@ -111,6 +116,9 @@ def main():
     scenarios = run_scenarios(root)
     write_result(root / "scenario_results.json", scenarios, signature)
     print(f"Challenge suite: {sum(row['passed'] for row in scenarios)}/{len(scenarios)} expectations met.")
+    for row in scenarios:
+        if not row["passed"]:
+            print(f"  Missed ({row['task']}): {row['message']} | expected={row['expected'] or 'review'} | suggested={row['suggested'] or 'review'}")
     if args.scenarios_only:
         return
     results = {}
@@ -123,7 +131,8 @@ def main():
         for split in ("validation", "test"):
             print(f"Evaluating {task}/{split} ({len(frames[split])} messages)…", flush=True)
             results[task][split] = evaluate_split(task, frames[split], models[task], matrices if split == "test" else None)
-            print(json.dumps(results[task][split], indent=2))
+            print(json.dumps({key: value for key, value in results[task][split].items()
+                              if key != "observed_matrices"}, indent=2))
     write_result(root / "review_results.json", results, signature)
 
 
