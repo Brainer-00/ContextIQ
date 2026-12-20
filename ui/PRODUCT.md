@@ -1,0 +1,2 @@
+# ContextIQ
+Audience: five AI students, their lecturer, and someone evaluating the project offline on a laptop. The main job is to enter an English banking query, examine both neural architectures, and explain the real experimental results. No AI-generated responses, invented results, or automated banking actions. The saved models and evaluation files are the source of truth. Unclear inputs must lead to review, not a confident assertion.

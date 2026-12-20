@@ -1,6 +1,6 @@
 # ContextIQ
 
-A deep learning comparison for banking customer intent recognition and text-based emotion classification. The same CNN and BiLSTM architectures are trained independently for each task. The final application will report both predictions side by side.
+A deep learning comparison for banking customer intent recognition and text-based emotion classification. The same CNN and BiLSTM architectures are trained independently for each task. The application reports both predictions side by side, with an explicit review state when the models disagree or evidence is weak.
 
 ## Datasets
 
@@ -41,10 +41,10 @@ No paid API is required. The training phase requires network access to download 
 
 ## Local setup (PowerShell)
 
-Use Python 3.12.
+Use Python 3.13 (verified on Windows and Colab).
 
 ```powershell
-py -3.12 -m venv .venv
+py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
@@ -62,10 +62,41 @@ python train.py --task both
 python train.py --task both --seed 43
 ```
 
-Use `--task intent` or `--task emotion` to run one task at a time. Use a fresh `--output` for changes to training settings.
+Use `--task intent` or `--task emotion` to run one task at a time. The training script refuses to overwrite existing task directories. Use a fresh `--output` for retraining or changes to settings.
 
 ## Outputs
 
 Each experiment creates a settings file, split audit and class counts, fitted model files, label maps, metrics table, per-class reports, confusion matrices, learning curves, comparative metric bars, and misclassified examples. Model exports include the fitted vectorizer so the prediction pipeline accepts raw text.
 
-Training and evaluation results will be recorded only after running the experiments. Streamlit and cloud deployment are intentionally deferred.
+The saved experiment is intentionally kept outside Git (including trained weights and raw dataset examples). Extract the backed-up `seed42` directory under `runs/` so the UI can read the original metrics and artifacts. Do not upload the raw examples or model files to a public repository without checking dataset licensing and privacy.
+
+## Preserved experiment (seed 42)
+
+| Dataset | Model | Test accuracy | Macro F1 | Training time |
+| --- | --- | ---: | ---: | ---: |
+| BANKING77 | CNN | 86.72% | 86.72% | 25.43 s |
+| BANKING77 | BiLSTM | 81.07% | 81.11% | 33.56 s |
+| Emotion | CNN | 92.05% | 86.68% | 15.93 s |
+| Emotion | BiLSTM | 90.10% | 84.50% | 37.30 s |
+
+These figures come from the preserved second run, with 3,080 intent and 2,000 emotion test examples. The CNN achieved higher test accuracy and macro F1 on both datasets in this experiment. Training timings include early stopping on the Colab T4 and are hardware-dependent.
+
+## Run the application
+
+Install the UI dependencies separately; training and inference modules remain independent of the web interface.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r ui/requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m ui.app
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The app runs on the local machine only and does not transmit messages to external services. The first inference loads the four saved models; subsequent requests reuse them. No training or external AI API is required.
+
+The UI contains the message analyzer, model comparison, training curves, dataset distributions and confusion matrices, and architecture formulas. All experimental data is read from the saved run, not hardcoded.
+
+## Prediction limitations
+
+The classifiers are closed-set models, not generative language models. They can still predict incorrect classes, including with high softmax scores. The decision layer is a conservative, **unvalidated heuristic**, not a calibrated classifier: banking intent requires a banking-related term, both models must agree, each leading score must be at least 0.70 and each leading-versus-runner-up margin at least 0.45. Otherwise the suggested class is withheld and the raw top-three scores are shown for review. The domain check is lexical and can miss valid messages or accept unrelated ones mentioning banking. Emotion predictions describe text patterns, have no neutral label, and are not a determination of a person's actual feelings. Inputs exceeding 48 words are rejected rather than silently truncated. Use this as an educational research tool, not automatic customer support routing or financial advice.
+
+The saved test metrics measure the individual trained models, not the agreement-and-abstention rules. A single seed does not establish statistical superiority or generalization to new domains.

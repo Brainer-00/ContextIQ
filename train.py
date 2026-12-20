@@ -86,6 +86,9 @@ def main():
     if args.epochs < 1 or args.batch_size < 1:
         parser.error("epochs and batch size must be positive")
     args.output = args.output or Path(f"runs/seed{args.seed}")
+    tasks = ("intent", "emotion") if args.task == "both" else (args.task,)
+    if any((args.output / task).exists() for task in tasks):
+        parser.error("This run already contains the requested task. Use a new --output directory.")
     args.output.mkdir(parents=True, exist_ok=True)
     settings = {
         "seed": args.seed, "epochs": args.epochs, "batch_size": args.batch_size,
@@ -101,7 +104,7 @@ def main():
         rows = old.loc[old.task != args.task].to_dict("records")
     else:
         rows = []
-    for task in ("intent", "emotion") if args.task == "both" else (args.task,):
+    for task in tasks:
         rows.extend(train_task(task, args.output, args.seed, args.epochs, args.batch_size))
         pd.DataFrame(rows).to_csv(args.output / "metrics.csv", index=False)
     plot_comparison(args.output)

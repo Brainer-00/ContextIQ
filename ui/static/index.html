@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContextIQ</title>
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+ <symbol id="i-analyze" viewBox="0 0 24 24"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M4 12h16M8 9v6M12 8v8M16 10v4"/></symbol>
+ <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="11" width="5" height="10" rx="1"/><rect x="10" y="4" width="5" height="17" rx="1"/><rect x="17" y="8" width="4" height="13" rx="1"/></symbol>
+ <symbol id="i-line" viewBox="0 0 24 24"><path d="M3 3v18h18M6 16l5-6 4 3 5-7"/><circle cx="20" cy="6" r="1"/></symbol>
+ <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+ <symbol id="i-network" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h9v9M6 9v9h9"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Zm0 6v5m0 3v.1"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidebar">
+ <a href="#analyzer" class="brand"><img src="/assets/logo.svg" alt=""><span>Context<span class="brand-iq">IQ</span><small>Research console</small></span></a>
+ <nav aria-label="Main navigation">
+  <a href="#analyzer" class="nav-link active" data-view="analyzer"><svg><use href="#i-analyze"/></svg>Message analyzer</a>
+  <a href="#comparison" class="nav-link" data-view="comparison"><svg><use href="#i-compare"/></svg>Model comparison</a>
+  <a href="#training" class="nav-link" data-view="training"><svg><use href="#i-line"/></svg>Training analysis</a>
+  <a href="#datasets" class="nav-link" data-view="datasets"><svg><use href="#i-data"/></svg>Datasets</a>
+  <a href="#architecture" class="nav-link" data-view="architecture"><svg><use href="#i-network"/></svg>Architecture</a>
+ </nav>
+ <div class="sidebar-foot"><span id="status-dot" class="status-dot"></span><span id="status-text">Checking saved run…</span><small>Local inference · No API keys</small></div>
+</aside>
+<div class="workspace">
+ <header class="topbar"><div class="crumb">ContextIQ <span>/</span> <strong id="breadcrumb">Message analyzer</strong></div><button id="theme" class="icon-button" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"><svg><use href="#i-sun"/></svg></button></header>
+ <main id="main">
+  <section id="analyzer" class="view">
+   <div class="page-heading"><div><h1>Message analyzer</h1><p>Compare two trained models on the same banking message.</p></div><span class="tag"><span class="status-dot"></span> 77 intents · 6 emotions</span></div>
+   <div class="analyzer-layout">
+    <section class="panel editor"><div class="panel-heading"><h2>Customer message</h2><span class="muted small">English</span></div>
+     <form id="message-form"><label class="sr-only" for="message">Customer message</label><textarea id="message" rows="6" maxlength="2000" placeholder="Enter a banking-related customer message…" required></textarea>
+     <div class="editor-meta"><span id="word-count">0 / 48 words</span><button type="button" class="text-button" id="clear-message">Clear</button></div>
+     <button class="primary" id="analyze-button" type="submit">Analyze message <svg><use href="#i-arrow"/></svg></button>
+     <p id="form-error" class="error" role="alert" hidden></p></form>
+     <div class="examples"><h3>Try an example</h3><div id="examples"></div></div>
+    </section>
+    <section class="panel review-panel" aria-live="polite" id="review-panel"><div class="panel-heading"><h2>Suggested classification</h2><span class="tag muted">Review-aware</span></div>
+      <div class="empty" id="empty-result"><div class="empty-graphic"><svg viewBox="0 0 208 118" fill="none" aria-hidden="true"><rect x="12" y="20" width="76" height="34" rx="7" fill="currentColor" opacity=".08"/><rect x="120" y="20" width="76" height="34" rx="7" fill="currentColor" opacity=".08"/><path d="M50 54v18h54m54-18v18h-54v20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="73" y="90" width="62" height="23" rx="6" fill="currentColor" opacity=".12"/><path d="M24 37h48m60 0h48" stroke="currentColor" stroke-linecap="round" stroke-width="3" opacity=".4"/><circle cx="104" cy="72" r="4" fill="currentColor"/></svg></div><h3>No message analyzed</h3><p>Enter a message to see both predictions and whether they support a suggested class.</p></div>
+      <div id="decision-results" hidden></div>
+    </section>
+   </div>
+   <section class="panel raw-panel" id="raw-panel" hidden><div class="panel-heading"><div><h2>Model outputs</h2><p class="muted small">Top three classes per model. Scores are not calibrated probabilities of correctness.</p></div></div><div id="raw-results"></div></section>
+   <div class="notice"><svg><use href="#i-info"/></svg><p>Intent is limited to banking. Emotion labels describe text patterns, not a person's actual emotional state; no neutral class is available. Suggestions can be wrong, even when both models agree.</p></div>
+  </section>
+  <section id="comparison" class="view" hidden>
+   <div class="page-heading"><div><h1>Model comparison</h1><p>Held-out test performance and computational cost.</p></div><span class="tag">Seed 42 · saved experiment</span></div>
+   <div data-experiment-error class="error" hidden></div>
+   <div class="toolbar"><div class="segmented" aria-label="Dataset" data-task-control></div><div class="legend"><span class="dot cnn"></span>1D CNN <span class="dot bilstm"></span>BiLSTM</div></div>
+   <div id="comparison-content"></div>
+  </section>
+  <section id="training" class="view" hidden>
+   <div class="page-heading"><div><h1>Training analysis</h1><p>Inspect the learning curves and the restored checkpoint.</p></div></div>
+   <div data-experiment-error class="error" hidden></div>
+   <div class="toolbar"><div class="segmented" data-task-control></div><div class="legend"><span class="dot cnn"></span>1D CNN <span class="dot bilstm"></span>BiLSTM</div></div>
+   <div id="training-content"></div>
+  </section>
+  <section id="datasets" class="view" hidden>
+   <div class="page-heading"><div><h1>Datasets</h1><p>Class distributions, data splits and classification errors.</p></div></div>
+   <div data-experiment-error class="error" hidden></div>
+   <div class="toolbar"><div class="segmented" data-task-control></div><div class="segmented" id="dataset-model" aria-label="Confusion matrix architecture"></div></div>
+   <div id="dataset-content"></div>
+  </section>
+  <section id="architecture" class="view" hidden>
+   <div class="page-heading"><div><h1>Architecture</h1><p>Two approaches to learning from text, with identical preprocessing and classifier settings.</p></div></div>
+   <div id="architecture-content"></div>
+  </section>
+ </main>
+ <footer>ContextIQ <span>·</span> Deep learning project <span>·</span> CNN and BiLSTM</footer>
+</div>
+</body>
+</html>
