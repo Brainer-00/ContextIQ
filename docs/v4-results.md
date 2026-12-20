@@ -26,7 +26,7 @@ The project uses the CNN as the better classifier on this official test, not as 
 
 Full saved-run metadata, per-epoch learning curves, class reports, confusion matrices and all 62 challenge results: [run.json](experiments/v4_seed42/run.json), [benchmark.json](experiments/v4_seed42/benchmark.json). The model binaries and downloaded datasets are intentionally excluded from Git. The benchmark JSON was compacted for storage; the recorded run JSON is unchanged. A later export improvement avoids serializing the entire initialization matrix in model configuration; the fitted architecture and initialization values are unchanged. The model save/reload smoke tests pass after this change.
 
-49 regression tests passed; the four V4 tests were also rerun after the export improvement. The UI remains unchanged and is not connected to V4; use its CLI until the dashboard is deliberately migrated.
+49 regression tests passed; the four V4 tests were also rerun after the export improvement. At the time of this experiment, the dashboard had not yet been migrated. It now reads V4 run artifacts.
 
 ## Windows reproduction
 
@@ -64,3 +64,5 @@ Re-evaluation using the original reference model files:
 The new 48-case stress suite was authored before running agreement evaluation and not used for model fitting or threshold selection. Both individual models ranked the correct class first on all 28 known descriptions. Consensus withheld nine of those descriptions; it accepted no wrong known label in either authored suite. Three unsupported stress inputs still passed: an instruction to write a novel, a team match result and a currency description. One unsupported procedural report passed the original challenge. Consensus is therefore safer in this experiment, not a general-purpose scope detector, and its lower coverage is intentional. No claim of zero false predictions is justified.
 
 The updated benchmark evidence retains original test metrics, class reports and matrices, and adds the stress cases and two separate consensus evaluations. Existing V4 binaries work without retraining. The Windows training command now fails early with an actionable UTF-8 instruction if the locale cannot support Keras vocabulary export.
+
+The project owner subsequently reproduced the guarded consensus on Windows: 87.2257% coverage, 99.7805% accepted known accuracy, 134 wrong accepted known labels and 480/500 unrelated requests rejected. Both authored suites match the reference consensus counts exactly. Windows regression run: 52 passed, one legacy dataset-cache test skipped.

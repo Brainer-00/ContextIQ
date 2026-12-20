@@ -10,7 +10,7 @@
   --accent-hover:#5737b5;
   --accent-soft:#eee8fc;
   --on-accent:#fff;
-  --bilstm:#127d89;
+  --mlp:#127d89;
   --success:#237451;
   --success-bg:#e7f5ec;
   --review:#915a14;
@@ -36,7 +36,7 @@
   --accent-hover:#c7b5ff;
   --accent-soft:#302742;
   --on-accent:#211537;
-  --bilstm:#71cbd3;
+  --mlp:#71cbd3;
   --success:#87d8a8;
   --success-bg:#203b2e;
   --review:#f2c780;
@@ -563,7 +563,7 @@ textarea:focus{
   overflow-wrap:anywhere
 }
 .model-label svg{width:16px;height:16px;color:var(--accent)}
-.model-label.bilstm svg{color:var(--bilstm)}
+.model-label.mlp svg{color:var(--mlp)}
 .model-label{
   display:flex;
   align-items:center;
@@ -639,8 +639,8 @@ textarea:focus{
 }
 .bar.other{background:var(--outcome-neutral)}
 .other-output{color:var(--muted)}
-.bar.bilstm,.dot.bilstm{
-  background:var(--bilstm)
+.bar.mlp,.dot.mlp{
+  background:var(--mlp)
 }
 .dot.cnn{
   background:var(--accent)
@@ -842,8 +842,8 @@ tbody tr:last-child td,tbody tr:last-child th{
 .chart .cnn-line{
   stroke:var(--accent)
 }
-.chart .bilstm-line{
-  stroke:var(--bilstm)
+.chart .mlp-line{
+  stroke:var(--mlp)
 }
 .chart .training-line{
   stroke-dasharray:5 4;
@@ -937,8 +937,8 @@ tbody tr:last-child td,tbody tr:last-child th{
 .arch-model{
   border-top:3px solid var(--accent)
 }
-.arch-model.bilstm{
-  border-top-color:var(--bilstm)
+.arch-model.mlp{
+  border-top-color:var(--mlp)
 }
 .formula{
   font-family:ui-monospace,Consolas,monospace;
@@ -985,7 +985,7 @@ tbody tr:last-child td,tbody tr:last-child th{
 .outcome-swatch{width:10px;height:10px;border-radius:3px;flex:none}
 .outcome-segment.correct,.outcome-swatch.correct{background:var(--success)}
 .outcome-segment.cnn,.outcome-swatch.cnn{background:var(--accent)}
-.outcome-segment.bilstm,.outcome-swatch.bilstm{background:var(--bilstm)}
+.outcome-segment.mlp,.outcome-swatch.mlp{background:var(--mlp)}
 .outcome-segment.wrong,.outcome-swatch.wrong{background:var(--error)}
 .outcome-segment.neutral,.outcome-swatch.neutral{background:var(--outcome-neutral)}
 .outcome-legend{display:grid;gap:7px}
@@ -1143,18 +1143,5 @@ tbody tr:last-child td,tbody tr:last-child th{
   }
 }
 
-/* Emotion symbols stay paired with their text labels in every result view. */
-.class-label{display:inline-flex;align-items:center;gap:7px;min-width:0;vertical-align:middle}
-.class-label .emotion-face{width:20px;height:20px;flex:none;stroke-width:1.65}
-.decision h3.class-label{display:flex;gap:9px}
-.decision h3 .emotion-face{width:30px;height:30px}
-.emotion-joy{color:#aa6a08}.emotion-sadness{color:#3477bf}.emotion-anger{color:#c04c40}
-.emotion-fear{color:#8855b2}.emotion-love{color:#c14783}.emotion-surprise{color:#087e79}
-.emotion-review{color:var(--review)}
-[data-theme="dark"] .emotion-joy{color:#f2c46c}
-[data-theme="dark"] .emotion-sadness{color:#8ec5ff}
-[data-theme="dark"] .emotion-anger{color:#ff9586}
-[data-theme="dark"] .emotion-fear{color:#c9a5ef}
-[data-theme="dark"] .emotion-love{color:#f8a1cd}
-[data-theme="dark"] .emotion-surprise{color:#78d8ce}
-.scenario-prediction{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+
+.matrix-table td{min-width:42px;text-align:center;font-size:11px;padding:8px 5px}.matrix-table th{font-size:10px;white-space:nowrap}.matrix-table tbody th{white-space:nowrap}.matrix-table td[title]{cursor:default}.matrix-table td.diagonal{font-weight:700}.metric-row{grid-template-columns:78px 1fr 70px}.numeric-table td{white-space:nowrap}.numeric-table table{min-width:390px}

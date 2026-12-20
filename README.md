@@ -22,6 +22,17 @@ python -X utf8 -m contextiq.v4.predict --root runs/v4_seed42 "A flowering shrub 
 
 If `runs/v4_seed42` already contains a completed run, skip training. Each new training run requires an unused output directory. The first run downloads the checksum-verified dataset and embeddings (about 202 MB). UTF-8 mode is required for the international vocabulary on Windows.
 
+## Run the dashboard
+
+After training and benchmarking (or restoring a completed run):
+
+```powershell
+python -m pip install -r ui/requirements.txt
+python -X utf8 -m ui.app --root runs/v4_seed42
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The dashboard reads metrics from your selected local run; it never substitutes another run's scores. It shows the independent predictions and conservative consensus separately, alongside training curves, class distributions, confusion matrices and challenge outcomes.
+
 ## Project layout
 
 | Path | Purpose |
@@ -31,10 +42,10 @@ If `runs/v4_seed42` already contains a completed run, skip training. Each new tr
 | `validation/` | Test suites and reproducible benchmarks |
 | `docs/` | Methodology, measured results and experiment records |
 | `runs/` | Local model files and metrics (ignored by Git) |
-| `ui/` | Existing legacy dashboard; not yet connected to V4 |
+| `ui/` | Local V4 dashboard, separate from model code |
 
 [Dataset, architectures and evaluation methodology](docs/v4.md) · [Reference results and limitations](docs/v4-results.md)
 
 ## Earlier experiments
 
-The previous [banking and emotion experiment](docs/legacy-readme.md), [V2](docs/v2.md) and [V3](docs/v3.md) remain available for reproducibility. They solve different classification tasks and should not be compared as if they were the same benchmark. Their UI and code are not part of the current V4 evaluation.
+The previous [banking and emotion experiment](docs/legacy-readme.md), [V2](docs/v2.md) and [V3](docs/v3.md) remain available for reproducibility. They solve different classification tasks and should not be compared as if they were the same benchmark. Their code is not part of the current V4 evaluation. The former banking dashboard is available in Git history.
