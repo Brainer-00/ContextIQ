@@ -1,5 +1,7 @@
 # ContextIQ
 
+**V3 candidate:** [one-dataset SLP versus MLP intent recognition](docs/v3.md). CPU training, shared word/character features and explicit uncertainty. The original dashboard is intentionally unchanged pending validation.
+
 **V2 candidate:** [multi-domain intent and multi-label emotion](docs/v2.md). New training notebook: [v2_training.ipynb](notebooks/v2_training.ipynb). The current dashboard and saved banking experiment remain unchanged while the candidate is evaluated.
 
 A deep learning comparison for banking customer intent recognition and text-based emotion classification. The same CNN and BiLSTM architectures are trained independently for each task. The application reports both predictions side by side, with an explicit review state when the selected decision rules find insufficient evidence.
