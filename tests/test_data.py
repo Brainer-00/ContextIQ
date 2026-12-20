@@ -19,7 +19,9 @@ class DataTests(unittest.TestCase):
 
     def test_stratified_split(self):
         frame = pd.DataFrame({"text": [f"sample {i}" for i in range(40)], "label": [i % 2 for i in range(40)]})
-        splits, _ = prepare_splits({"train": frame, "test": pd.DataFrame({"text": ["unseen"], "label": [0]})})
+        splits, audit = prepare_splits({"train": frame, "test": pd.DataFrame({"text": ["unseen"], "label": [0]})})
+        self.assertEqual(audit["train"]["cleaned_before_validation"], 40)
+        self.assertEqual(audit["train"]["kept"] + audit["validation"]["kept"], 40)
         self.assertEqual(len(splits["validation"]), 6)
         self.assertEqual(splits["validation"].label.value_counts().to_dict(), {0: 3, 1: 3})
         self.assertFalse(set(splits["train"].text.map(text_key)) & set(splits["validation"].text.map(text_key)))

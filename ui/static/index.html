@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>ContextIQ</title>
 <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
 <link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/theme.js"></script>
 <script src="/assets/app.js" defer></script>
 </head>
 <body>
@@ -19,6 +21,7 @@
  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Zm0 6v5m0 3v.1"/></symbol>
  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13.4A9 9 0 1 1 10.6 3.1a7 7 0 0 0 10.3 10.3Z"/></symbol>
  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
@@ -31,22 +34,22 @@
   <a href="#datasets" class="nav-link" data-view="datasets"><svg><use href="#i-data"/></svg>Datasets</a>
   <a href="#architecture" class="nav-link" data-view="architecture"><svg><use href="#i-network"/></svg>Architecture</a>
  </nav>
- <div class="sidebar-foot"><span id="status-dot" class="status-dot"></span><span id="status-text">Checking saved run…</span><small>Local inference · No API keys</small></div>
 </aside>
 <div class="workspace">
- <header class="topbar"><div class="crumb">ContextIQ <span>/</span> <strong id="breadcrumb">Message analyzer</strong></div><button id="theme" class="icon-button" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"><svg><use href="#i-sun"/></svg></button></header>
- <main id="main">
+ <header class="topbar"><div class="crumb">ContextIQ <span>/</span> <strong id="breadcrumb">Message analyzer</strong></div><button id="theme" class="icon-button" type="button" aria-label="Switch theme"><svg aria-hidden="true"><use href="#i-moon"/></svg><span id="theme-label">Dark mode</span></button></header>
+ <main id="main" tabindex="-1">
   <section id="analyzer" class="view">
-   <div class="page-heading"><div><h1>Message analyzer</h1><p>Compare two trained models on the same banking message.</p></div><span class="tag"><span class="status-dot"></span> 77 intents · 6 emotions</span></div>
+   <div class="page-heading"><div><h1>Message analyzer</h1><p>Compare two trained models on the same banking message.</p></div><span class="tag"><svg aria-hidden="true"><use href="#i-network"/></svg> 77 intents · 6 emotions</span></div>
+   <div id="model-error" class="inline-alert" role="alert" hidden></div>
    <div class="analyzer-layout">
     <section class="panel editor"><div class="panel-heading"><h2>Customer message</h2><span class="muted small">English</span></div>
-     <form id="message-form"><label class="sr-only" for="message">Customer message</label><textarea id="message" rows="6" maxlength="2000" placeholder="Enter a banking-related customer message…" required></textarea>
+     <form id="message-form"><label class="sr-only" for="message">Customer message</label><textarea id="message" rows="4" maxlength="2000" placeholder="Enter a banking-related customer message…" required></textarea>
      <div class="editor-meta"><span id="word-count">0 / 48 words</span><button type="button" class="text-button" id="clear-message">Clear</button></div>
      <button class="primary" id="analyze-button" type="submit">Analyze message <svg><use href="#i-arrow"/></svg></button>
      <p id="form-error" class="error" role="alert" hidden></p></form>
      <div class="examples"><h3>Try an example</h3><div id="examples"></div></div>
     </section>
-    <section class="panel review-panel" aria-live="polite" id="review-panel"><div class="panel-heading"><h2>Suggested classification</h2><span class="tag muted">Review-aware</span></div>
+    <section class="panel review-panel" aria-live="polite" id="review-panel"><div class="panel-heading"><h2>Suggested classification</h2></div>
       <div class="empty" id="empty-result"><div class="empty-graphic"><svg viewBox="0 0 208 118" fill="none" aria-hidden="true"><rect x="12" y="20" width="76" height="34" rx="7" fill="currentColor" opacity=".08"/><rect x="120" y="20" width="76" height="34" rx="7" fill="currentColor" opacity=".08"/><path d="M50 54v18h54m54-18v18h-54v20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="73" y="90" width="62" height="23" rx="6" fill="currentColor" opacity=".12"/><path d="M24 37h48m60 0h48" stroke="currentColor" stroke-linecap="round" stroke-width="3" opacity=".4"/><circle cx="104" cy="72" r="4" fill="currentColor"/></svg></div><h3>No message analyzed</h3><p>Enter a message to see both predictions and whether they support a suggested class.</p></div>
       <div id="decision-results" hidden></div>
     </section>
@@ -55,21 +58,21 @@
    <div class="notice"><svg><use href="#i-info"/></svg><p>Intent is limited to banking. Emotion labels describe text patterns, not a person's actual emotional state; no neutral class is available. Suggestions can be wrong, even when both models agree.</p></div>
   </section>
   <section id="comparison" class="view" hidden>
-   <div class="page-heading"><div><h1>Model comparison</h1><p>Held-out test performance and computational cost.</p></div><span class="tag">Seed 42 · saved experiment</span></div>
-   <div data-experiment-error class="error" hidden></div>
+   <div class="page-heading"><div><h1>Model comparison</h1><p>Held-out test performance and computational cost.</p></div><span class="tag" id="run-seed" hidden></span></div>
+   <div data-experiment-error class="inline-alert" role="alert" hidden></div>
    <div class="toolbar"><div class="segmented" aria-label="Dataset" data-task-control></div><div class="legend"><span class="dot cnn"></span>1D CNN <span class="dot bilstm"></span>BiLSTM</div></div>
    <div id="comparison-content"></div>
   </section>
   <section id="training" class="view" hidden>
    <div class="page-heading"><div><h1>Training analysis</h1><p>Inspect the learning curves and the restored checkpoint.</p></div></div>
-   <div data-experiment-error class="error" hidden></div>
-   <div class="toolbar"><div class="segmented" data-task-control></div><div class="legend"><span class="dot cnn"></span>1D CNN <span class="dot bilstm"></span>BiLSTM</div></div>
+   <div data-experiment-error class="inline-alert" role="alert" hidden></div>
+   <div class="toolbar"><div class="segmented" aria-label="Dataset" data-task-control></div><div class="legend"><span class="dot cnn"></span>1D CNN <span class="dot bilstm"></span>BiLSTM</div></div>
    <div id="training-content"></div>
   </section>
   <section id="datasets" class="view" hidden>
    <div class="page-heading"><div><h1>Datasets</h1><p>Class distributions, data splits and classification errors.</p></div></div>
-   <div data-experiment-error class="error" hidden></div>
-   <div class="toolbar"><div class="segmented" data-task-control></div><div class="segmented" id="dataset-model" aria-label="Confusion matrix architecture"></div></div>
+   <div data-experiment-error class="inline-alert" role="alert" hidden></div>
+   <div class="toolbar"><div class="segmented" aria-label="Dataset" data-task-control></div><div class="segmented" id="dataset-model" aria-label="Confusion matrix architecture"></div></div>
    <div id="dataset-content"></div>
   </section>
   <section id="architecture" class="view" hidden>
@@ -77,7 +80,6 @@
    <div id="architecture-content"></div>
   </section>
  </main>
- <footer>ContextIQ <span>·</span> Deep learning project <span>·</span> CNN and BiLSTM</footer>
 </div>
 </body>
 </html>

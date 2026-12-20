@@ -42,7 +42,7 @@ function panel(title, subtitle) {
 function table(headers, rows) {
   const wrap = element("div","","table-wrap"), t = element("table");
   const head = element("thead"), tr = element("tr");
-  for (const h of headers) tr.append(element("th",h));
+  for (const h of headers) {const cell=element("th",h);cell.setAttribute("scope","col");tr.append(cell);}
   head.append(tr); t.append(head);
   const body = element("tbody");
   for (const row of rows) {
@@ -72,18 +72,27 @@ function setView() {
     if (active) { link.setAttribute("aria-current","page"); $("breadcrumb").textContent = link.textContent.trim(); }
     else link.removeAttribute("aria-current");
   }
-  if (window.scrollY > 0) window.scrollTo({top:0,behavior:"instant"});
+  if (window.scrollY > 0) window.scrollTo({top:0,behavior:"auto"});
 }
 window.addEventListener("hashchange",setView);
+document.querySelector(".skip").addEventListener("click",event=>{
+  event.preventDefault();
+  $("main").focus();
+});
 setView();
-try { document.documentElement.dataset.theme = localStorage.getItem("contextiq-theme") || "light"; } catch {}
+function updateThemeControl() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  $("theme").replaceChildren(icon(dark ? "sun" : "moon"), element("span",dark ? "Light mode" : "Dark mode"));
+  $("theme").setAttribute("aria-label",dark ? "Switch to light mode" : "Switch to dark mode");
+}
+updateThemeControl();
 $("theme").addEventListener("click", () => {
   const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = theme;
-  $("theme").setAttribute("aria-pressed",String(theme === "dark"));
+  updateThemeControl();
   try { localStorage.setItem("contextiq-theme",theme); } catch {}
 });
-$("theme").setAttribute("aria-pressed",String(document.documentElement.dataset.theme === "dark"));
+
 
 function updateCount() {
   const words = $("message").value.trim().split(/\s+/).filter(Boolean).length;
@@ -117,14 +126,20 @@ function renderResults(data) {
     state.append(icon(review?"alert":"check"),document.createTextNode(review?"Needs review":"Model agreement"));
     top.append(state);card.append(top);
     card.append(element("h3",review?"No suggested class":label(result.label)));
-    card.append(element("p",review?result.reason:"Both models agree and pass the score and margin checks. This is a suggestion, not a verified fact."));
+    card.append(element("p",review?result.reason:"Both models agree and pass the review checks. The class is not a verified fact."));
     const scores = element("div","","decision-scores");
     for (const arch of ["cnn","bilstm"]) {
       const best = result.models[arch][0], cell = element("div","","score-cell");
-      cell.append(element("span",archName[arch]),element("strong",pct(best.score)),element("span",label(best.label)));
+      const title = element("span","","model-label");
+      title.append(element("span","","dot "+arch),document.createTextNode(archName[arch]));
+      cell.append(title,element("strong",pct(best.score)),element("span",label(best.label)),bar(best.score,arch));
       scores.append(cell);
     }
-    card.append(scores);decisions.append(card);
+    card.append(scores);
+    const coverage = element("div","","coverage");
+    coverage.title = "Share of non-padding tokens present in the fitted training vocabulary; not an accuracy score.";
+    coverage.append(element("span","Known vocabulary"),element("strong",pct(result.vocabulary_coverage)));
+    card.append(coverage);decisions.append(card);
     const group = element("div","","raw-task");group.append(element("h3",title));
     for (const arch of ["cnn","bilstm"]) {
       const list = element("div","","raw-list");list.append(element("h3",archName[arch]));
@@ -160,7 +175,7 @@ $("message-form").addEventListener("submit",async event => {
   button.textContent = "Analyzing…";$("review-panel").setAttribute("aria-busy","true");
   try {
     const result = await api("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});
-    renderResults(result);
+    $("model-error").hidden=true;renderResults(result);
   } catch (err) {error.textContent = err.message;error.hidden=false;}
   finally {
     button.disabled=false;$("message").disabled=false;$("clear-message").disabled=false;
@@ -172,20 +187,29 @@ $("message-form").addEventListener("submit",async event => {
 
 function taskControls() {
   for (const control of document.querySelectorAll("[data-task-control]")) {
-    control.replaceChildren();
-    for(const task of ["intent","emotion"]) {
-      const button=element("button",taskName[task],selectedTask===task?"active":"");
-      button.setAttribute("aria-pressed",String(selectedTask===task));
-      button.addEventListener("click",()=>{selectedTask=task;renderExperiment();});
+    if (!control.children.length) {
+      for(const task of ["intent","emotion"]) {
+        const button=element("button",taskName[task]);button.dataset.task=task;
+        button.addEventListener("click",()=>{selectedTask=task;renderExperiment();});
+        control.append(button);
+      }
+    }
+    for(const button of control.children) {
+      const active=button.dataset.task===selectedTask;
+      button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
+    }
+  }
+  const control=$("dataset-model");
+  if (!control.children.length) {
+    for(const arch of ["cnn","bilstm"]) {
+      const button=element("button",archName[arch]);button.dataset.architecture=arch;
+      button.addEventListener("click",()=>{selectedArchitecture=arch;if(experiment)renderDataset();taskControls();});
       control.append(button);
     }
   }
-  const control=$("dataset-model");control.replaceChildren();
-  for(const arch of ["cnn","bilstm"]) {
-    const button=element("button",archName[arch],selectedArchitecture===arch?"active":"");
-    button.setAttribute("aria-pressed",String(arch===selectedArchitecture));
-    button.addEventListener("click",()=>{selectedArchitecture=arch;renderExperiment();});
-    control.append(button);
+  for(const button of control.children) {
+    const active=button.dataset.architecture===selectedArchitecture;
+    button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
   }
 }
 function metricsFor(task) {
@@ -200,11 +224,11 @@ function summary(items) {
 }
 function renderComparison() {
   const [cnn,bilstm]=metricsFor(selectedTask);
-  const f1winner=Number(cnn.macro_f1)>=Number(bilstm.macro_f1)?"1D CNN":"BiLSTM";
+  const f1winner=cnn.macro_f1===bilstm.macro_f1?"Tie":cnn.macro_f1>bilstm.macro_f1?"1D CNN":"BiLSTM";
   const node=$("comparison-content");
   node.replaceChildren(summary([
     ["Best macro F1",pct(Math.max(cnn.macro_f1,bilstm.macro_f1)),f1winner],
-    ["Accuracy difference",fixed(Math.abs(cnn.accuracy-bilstm.accuracy)*100)+" pp",Number(cnn.accuracy)>=Number(bilstm.accuracy)?"CNN leads":"BiLSTM leads"],
+    ["Accuracy difference",fixed(Math.abs(cnn.accuracy-bilstm.accuracy)*100)+" pp",cnn.accuracy===bilstm.accuracy?"Tie":cnn.accuracy>bilstm.accuracy?"CNN leads":"BiLSTM leads"],
     ["Test samples",num(experiment.tasks[selectedTask].audit.test.kept),"Held-out examples"]
   ]));
   const panels=element("div","","split-panels");
@@ -219,7 +243,7 @@ function renderComparison() {
   const cost=panel("Efficiency","Measured on the saved experiment");
   const rows=[["Test loss","test_loss",v=>fixed(v,4)],["Parameters","parameters",num],["Training time","training_seconds",v=>fixed(v)+" s"],["Epochs run","epochs",num],["CPU inference","cpu_inference_ms",v=>fixed(v)+" ms"],["Model size","model_mb",v=>fixed(v)+" MB"]];
   cost.append(table(["Metric","CNN","BiLSTM"],rows.map(([name,key,format])=>[name,...[cnn,bilstm].map((r,i)=>element("span",format(r[key]),key!=="epochs"&&Number(r[key])<Number([bilstm,cnn][i][key])?"winner":""))])));
-  cost.append(element("p","Training and latency are hardware-dependent. Both results use seed 42; this is not multi-seed validation.","footnote"));
+  cost.append(element("p","Training and latency are hardware-dependent. Both results use the same seed; this is not multi-seed validation.","footnote"));
   panels.append(scores,cost);node.append(panels);
 }
 function chart(histories,key) {
@@ -233,12 +257,17 @@ function chart(histories,key) {
   for(let i=0;i<maxEpoch;i++){if(i===0||i===maxEpoch-1||i%Math.max(1,Math.ceil(maxEpoch/5))===0)make("text",{x:x(i),y:243,"text-anchor":"middle"},i+1);}
   make("text",{x:277,y:260,"text-anchor":"middle"},"Epoch");
   for(const [arch,history] of Object.entries(histories)){
+    const restored=bestEpoch(history);
     for(const field of [key,"val_"+key]){
       const points=history.map((row,i)=>[x(i),y(Number(row[field]))].join(",")).join(" ");
       make("polyline",{points,class:"line "+arch+"-line "+(field===key?"training-line":"")});
       history.forEach((row,i)=>{
         const circle=make("circle",{cx:x(i),cy:y(Number(row[field])),r:2.8,fill:"var(--"+(arch==="cnn"?"accent":"bilstm")+")",stroke:"none"});
         const title=document.createElementNS(ns,"title");title.textContent=archName[arch]+" · epoch "+(i+1)+" · "+field+": "+fixed(row[field],4);circle.append(title);
+        if(field==="val_"+key && i===restored){
+          const marker=make("circle",{cx:x(i),cy:y(Number(row[field])),r:5.6,fill:"none",stroke:"var(--"+(arch==="cnn"?"accent":"bilstm")+")", "stroke-width":2});
+          const tip=document.createElementNS(ns,"title");tip.textContent=archName[arch]+" · restored epoch "+(i+1);marker.append(tip);
+        }
       });
     }
   }
@@ -258,7 +287,7 @@ function renderTraining() {
   checkpoints.append(list,element("p","The lowest validation-loss weights are restored. Training beyond that point can increase overfitting.","footnote"));
   const charts=element("div","","split-panels");
   for(const key of ["accuracy","loss"]){
-    const p=panel(key==="accuracy"?"Accuracy by epoch":"Loss by epoch","Solid: validation · dashed: training");
+    const p=panel(key==="accuracy"?"Accuracy by epoch":"Loss by epoch","Solid: validation · dashed: training · ring: restored checkpoint");
     p.append(chart(histories,key));charts.append(p);
   }
   node.replaceChildren(checkpoints,charts);node.classList.add("stack");
@@ -266,21 +295,30 @@ function renderTraining() {
 function renderDataset() {
   const data=experiment.tasks[selectedTask], node=$("dataset-content");
   const totals=["train","validation","test"].map(name=>data.counts.reduce((total,row)=>total+Number(row[name]),0));
-  node.replaceChildren(summary([["Training",num(totals[0]),"Vocabulary fitted here"],["Validation",num(totals[1]),"Checkpoint selection"],["Test",num(totals[2]),"Held out"]]));
+  const splitSummary=summary([["Training",num(totals[0]),"Vocabulary fitted here"],["Validation",num(totals[1]),"Checkpoint selection"],["Test",num(totals[2]),"Held out"]]);
+  splitSummary.classList.add("no-margin");node.replaceChildren(splitSummary);
   const layout=element("div","","split-panels"), dist=panel("Training class distribution",data.counts.length+" classes · after duplicate cleaning");
   const list=element("div","","counts"), sorted=[...data.counts].sort((a,b)=>Number(b.train)-Number(a.train)), max=Number(sorted[0].train);
   for(const row of sorted){const r=element("div","","count");r.append(element("span",label(row[""])),bar(Number(row.train)/max),element("strong",num(row.train)));list.append(r);}
   dist.append(list,element("p",selectedTask==="emotion"?"The smaller emotion classes help explain the gap between accuracy and macro F1.":"The original test split contains 40 examples per intent.","footnote"));
-  const classes=panel("Per-class errors",archName[selectedArchitecture]+" · most frequent confusions"), model=data.models[selectedArchitecture];
-  classes.append(table(["Actual","Predicted","Count"],model.confusions.map(r=>[label(r.actual),label(r.predicted),r.count])));
+  const classes=panel("Per-class errors",archName[selectedArchitecture]+" · top eight confusions"), model=data.models[selectedArchitecture];
+  if(model.confusions.length) {const errors=table(["Actual","Predicted","Count"],model.confusions.map(r=>[label(r.actual),label(r.predicted),r.count]));errors.classList.add("confusions-table");classes.append(errors);}
+  else classes.append(element("p","No misclassifications in the saved test results.","muted"));
+  const splitAudit=panel("Split checks","Actual records after normalized duplicate removal");
+  splitAudit.append(table(["Split","Source rows","Removed","Final rows"],["train","validation","test"].map(name=>{
+    const row=data.audit[name];return [label(name),row.original===undefined?"From train":num(row.original),row.removed===undefined?"—":num(row.removed),num(row.kept)];
+  })));
+  if(selectedTask==="intent") splitAudit.append(element("p","Validation was drawn from the cleaned training pool; its rows are not removed duplicates.","footnote"));
   layout.append(dist,classes);node.append(layout);
-  const bottom=element("div","","split-panels"); bottom.style.marginTop="18px";
+  const bottom=element("div","","split-panels");
   const matrix=panel("Confusion matrix",archName[selectedArchitecture]+" · "+taskName[selectedTask]);
-  const img=element("img","","matrix");img.src="/api/confusion/"+selectedTask+"/"+selectedArchitecture;img.alt="Actual versus predicted class confusion matrix";img.loading="lazy";img.addEventListener("error",()=>{img.replaceWith(element("p","Confusion image unavailable.","error"));});matrix.append(img);
-  const report=panel("Class-level metrics","Lowest F1 classes first");
-  const rows=Object.entries(model.report).filter(([k,v])=>typeof v==="object"&&!["macro avg","weighted avg"].includes(k)).sort((a,b)=>a[1]["f1-score"]-b[1]["f1-score"]);
-  report.append(table(["Class","F1","Support"],rows.slice(0,12).map(([name,r])=>[label(name),pct(r["f1-score"]),num(r.support)])));
-  bottom.append(matrix,report);node.append(bottom);
+  const img=element("img","","matrix");img.src="/api/confusion/"+selectedTask+"/"+selectedArchitecture;img.alt="Actual versus predicted class confusion matrix";img.loading="lazy";img.addEventListener("error",()=>{img.replaceWith(element("p","Confusion image unavailable.","error"));});const link=element("a","","matrix-link");link.href=img.src;link.target="_blank";link.rel="noopener";link.append(img);
+  matrix.append(link,element("p","Select the image to open the full-resolution matrix.","footnote"));
+  const report=panel("Class-level metrics","All classes · lowest F1 first");
+  const rows=Object.entries(model.report).sort((a,b)=>a[1]["f1-score"]-b[1]["f1-score"]);
+  const reportTable=table(["Class","Precision","Recall","F1","Support"],rows.map(([name,r])=>[label(name),pct(r.precision),pct(r.recall),pct(r["f1-score"]),num(r.support)]));
+  reportTable.classList.add("scroll-table");reportTable.tabIndex=0;reportTable.setAttribute("role","region");reportTable.setAttribute("aria-label","Class-level metrics");report.append(reportTable);
+  bottom.append(matrix,report);node.append(bottom,splitAudit);node.classList.add("stack");
 }
 function renderArchitecture(){
   const node=$("architecture-content");node.replaceChildren();
@@ -293,7 +331,7 @@ function renderArchitecture(){
   const split=element("div","","split-panels");
   for(const [arch,description,layers,formula,detail] of [
     ["cnn","Learns local word patterns with sliding filters. Global max pooling selects the strongest activation for each filter.",[["Conv1D · ReLU","128 filters · kernel 3"],["Global max pooling","128 features"],["Dense · ReLU","64 units"],["Dropout","0.3"],["Softmax","77 / 6 classes"]],"Conv1D: (3 × 64 + 1) × 128 = 24,704","Convolution uses shared weights across the sequence; padded positions are masked before pooling."],
-    ["bilstm","Reads the sequence in both directions and combines the final forward and backward hidden states.",[["Forward + backward LSTM","32 units per direction"],["Concatenate","64 features"],["Dense · ReLU","64 units"],["Dropout","0.3"],["Softmax","77 / 6 classes"]],"BiLSTM: 2 × 4 × 32 × (64 + 32 + 1) = 24,832","Four gates per LSTM direction: input, forget, candidate and output. Padding is masked."]
+    ["bilstm","Reads the sequence in both directions and combines the final forward and backward hidden states.",[["Forward + backward LSTM","32 units per direction"],["Concatenate","64 features"],["Dense · ReLU","64 units"],["Dropout","0.3"],["Softmax","77 / 6 classes"]],"BiLSTM: 2 × 4 × 32 × (64 + 32 + 1) = 24,832","Each direction has input, forget and output gates plus a cell-state candidate. Padding is masked."]
   ]){
     const p=panel(archName[arch]);p.classList.add("arch-model",arch);p.append(element("p",description));const l=element("div","","layers");
     for(const [a,b] of layers){const row=element("div","","layer");row.append(element("strong",a),element("span",b));l.append(row);}
@@ -308,5 +346,10 @@ function renderArchitecture(){
 }
 function renderExperiment(){taskControls();if(experiment){renderComparison();renderTraining();renderDataset();}renderArchitecture();}
 renderExperiment();
-api("/api/status").then(status=>{$("status-dot").classList.add(status.models_present?"ready":"missing");$("status-text").textContent=status.models_present?"Saved models present":"Model files missing";}).catch(()=>{$("status-dot").classList.add("missing");$("status-text").textContent="Service unavailable";});
-api("/api/experiment").then(data=>{experiment=data;renderExperiment();}).catch(err=>{for(const e of document.querySelectorAll("[data-experiment-error]")){e.textContent=err.message;e.hidden=false;}});
+api("/api/status").then(status=>{
+  if(!status.models_present){
+    $("model-error").textContent="Saved models are missing. Restore runs/seed42 before analyzing a message.";
+    $("model-error").hidden=false;
+  }
+}).catch(()=>{});
+api("/api/experiment").then(data=>{experiment=data;$("run-seed").textContent="Seed "+data.settings.seed+" · saved experiment";$("run-seed").hidden=false;renderExperiment();}).catch(err=>{for(const e of document.querySelectorAll("[data-experiment-error]")){e.textContent=err.message;e.hidden=false;}});

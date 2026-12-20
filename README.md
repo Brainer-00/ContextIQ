@@ -66,7 +66,7 @@ Use `--task intent` or `--task emotion` to run one task at a time. The training 
 
 ## Outputs
 
-Each experiment creates a settings file, split audit and class counts, fitted model files, label maps, metrics table, per-class reports, confusion matrices, learning curves, comparative metric bars, and misclassified examples. Model exports include the fitted vectorizer so the prediction pipeline accepts raw text.
+Each experiment creates a settings file, split audit and class counts, fitted model files, label maps, metrics table, per-class reports, confusion matrices, learning curves, comparative metric bars, and misclassified examples. Model exports include the fitted vectorizer so the prediction pipeline accepts raw text. New training runs evaluate the exported model directly on held-out raw text, checking that the artifact used for inference matches the evaluated model.
 
 The saved experiment is intentionally kept outside Git (including trained weights and raw dataset examples). Extract the backed-up `seed42` directory under `runs/` so the UI can read the original metrics and artifacts. Do not upload the raw examples or model files to a public repository without checking dataset licensing and privacy.
 
@@ -93,10 +93,16 @@ Install the UI dependencies separately; training and inference modules remain in
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The app runs on the local machine only and does not transmit messages to external services. The first inference loads the four saved models; subsequent requests reuse them. No training or external AI API is required.
 
-The UI contains the message analyzer, model comparison, training curves, dataset distributions and confusion matrices, and architecture formulas. All experimental data is read from the saved run, not hardcoded.
+The UI contains the message analyzer, model comparison, training curves with restored checkpoint markers, dataset distributions and split checks, confusion matrices, per-class metrics, and architecture formulas. All experimental data is read from the saved run, not hardcoded. The service checks that class counts, reports, training histories and confusion-matrix accuracy agree with the saved metrics before showing them.
 
 ## Prediction limitations
 
-The classifiers are closed-set models, not generative language models. They can still predict incorrect classes, including with high softmax scores. The decision layer is a conservative, **unvalidated heuristic**, not a calibrated classifier: banking intent requires a banking-related term, both models must agree, each leading score must be at least 0.70 and each leading-versus-runner-up margin at least 0.45. Otherwise the suggested class is withheld and the raw top-three scores are shown for review. The domain check is lexical and can miss valid messages or accept unrelated ones mentioning banking. Emotion predictions describe text patterns, have no neutral label, and are not a determination of a person's actual feelings. Inputs exceeding 48 words are rejected rather than silently truncated. Use this as an educational research tool, not automatic customer support routing or financial advice.
+The classifiers are closed-set models, not generative language models. They can still predict incorrect classes, including with high softmax scores. The decision layer is a conservative, **unvalidated heuristic**, not a calibrated classifier: banking intent requires a banking-related term, both models must agree, each leading score must be at least 0.70 and each leading-versus-runner-up margin at least 0.45. Each task also requires at least 60% of non-padding tokens to be recognized by its saved training vocabulary. The latter is an additional heuristic, not an English-language detector or calibrated confidence score. Otherwise the suggested class is withheld and the raw top-three scores are shown for review. The domain check is lexical and can miss valid messages or accept unrelated ones mentioning banking. Emotion predictions describe text patterns, have no neutral label, and are not a determination of a person's actual feelings. Inputs exceeding 48 whitespace-separated words or 2,000 characters are rejected rather than silently truncated. The analyzer normalizes whitespace before inference. Use this as an educational research tool, not automatic customer support routing or financial advice.
 
 The saved test metrics measure the individual trained models, not the agreement-and-abstention rules. A single seed does not establish statistical superiority or generalization to new domains.
+
+## Demo verification
+
+Run the test suite after pulling updates, then try messages that are not in the example list. Include a straightforward banking question, a message with mixed intent, an unrelated topic and unfamiliar words with a banking cue. Check both raw model outputs even if the suggestion is withheld. Test a blank or too-long input and switch between datasets, models, and themes. A review state is an intentional abstention rather than a failed request.
+
+The saved model files do not need to be regenerated for UI or decision-layer updates. If you replace them, use all artifacts from the same run and restart the server so its model cache is refreshed.

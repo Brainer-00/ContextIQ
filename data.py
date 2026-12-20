@@ -33,6 +33,7 @@ def prepare_splits(frames, seed=42):
         seen.update(frame["text"].map(text_key))
         frames[name] = frame.reset_index(drop=True)
     if "validation" not in frames:
+        audit["train"]["cleaned_before_validation"] = len(frames["train"])
         train, validation = train_test_split(
             frames["train"], test_size=0.15, random_state=seed,
             stratify=frames["train"]["label"],

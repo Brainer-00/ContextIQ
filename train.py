@@ -51,8 +51,11 @@ def train_task(task, root, seed, epochs, batch_size):
         sample = tf.constant(frames["test"].text.iloc[:1].tolist())
         expected = model(arrays["test"][0][:1], training=False).numpy()
         np.testing.assert_allclose(saved_model(sample, training=False).numpy(), expected, rtol=1e-5, atol=1e-6)
-        x_test, y_test = arrays["test"]
-        probabilities = model.predict(x_test, batch_size=batch_size, verbose=0)
+        # Evaluate the exact exported inference model, including preprocessing.
+        y_test = arrays["test"][1]
+        probabilities = saved_model.predict(
+            tf.constant(frames["test"].text.tolist()), batch_size=batch_size, verbose=0,
+        )
         metrics = evaluate_model(y_test, probabilities, labels, directory)
         with tf.device("/CPU:0"):
             cpu_model = keras.models.load_model(model_path, compile=False)
@@ -106,7 +109,9 @@ def main():
         rows = []
     for task in tasks:
         rows.extend(train_task(task, args.output, args.seed, args.epochs, args.batch_size))
-        pd.DataFrame(rows).to_csv(args.output / "metrics.csv", index=False)
+        pending = args.output / "metrics.tmp"
+        pd.DataFrame(rows).to_csv(pending, index=False)
+        pending.replace(args.output / "metrics.csv")
     plot_comparison(args.output)
     print(pd.DataFrame(rows).to_string(index=False))
 
