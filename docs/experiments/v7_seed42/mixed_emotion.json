@@ -1,0 +1,40 @@
+{
+  "policy": {
+    "threshold": 0.7,
+    "whole_min": 0.05
+  },
+  "results": {
+    "validation": {
+      "baseline": {
+        "correct": 119,
+        "wrong": 5,
+        "full": 59,
+        "extras_correct": 0,
+        "extras_wrong": 0
+      },
+      "candidate": {
+        "correct": 132,
+        "wrong": 5,
+        "full": 72,
+        "extras_correct": 13,
+        "extras_wrong": 0
+      }
+    },
+    "test": {
+      "baseline": {
+        "correct": 105,
+        "wrong": 7,
+        "full": 51,
+        "extras_correct": 0,
+        "extras_wrong": 0
+      },
+      "candidate": {
+        "correct": 119,
+        "wrong": 7,
+        "full": 65,
+        "extras_correct": 14,
+        "extras_wrong": 0
+      }
+    }
+  }
+}

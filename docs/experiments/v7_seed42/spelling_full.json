@@ -1,0 +1,31 @@
+{
+  "banking": {
+    "counts": {
+      "total": 3080,
+      "changed": 26,
+      "correct": 3
+    },
+    "errors": []
+  },
+  "clinc": {
+    "counts": {
+      "total": 2700,
+      "changed": 47
+    },
+    "errors": []
+  },
+  "massive": {
+    "counts": {
+      "total": 900,
+      "changed": 30
+    },
+    "errors": []
+  },
+  "hard": {
+    "counts": {
+      "total": 105,
+      "changed": 8
+    },
+    "errors": []
+  }
+}

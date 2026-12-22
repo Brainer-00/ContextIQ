@@ -8,16 +8,16 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import SGDClassifier, LogisticRegression
 
-from contextiq.v5.data import normalized, digest
-from contextiq.v5.predict import input_problem
-from contextiq.v5.train import write_json
-from contextiq.v6.assets import CACHE as V6_CACHE
-from contextiq.v6.emotion import FAMILIES, family_select
-from contextiq.v6.onnx_model import OnnxClassifier, MAX_TOKENS
-from contextiq.v7.dialogue import CACHE, daily_splits
-from contextiq.v7.emotion import text_features, lexical_scores, combine
-from contextiq.v7.neutral import NEUTRAL, neutral_scores, choose_emotions
-from contextiq.v7.support import support_splits, SHA
+from contextiq.data import normalized, digest
+from contextiq.input import input_problem
+from training.train import write_json
+from contextiq.assets import CACHE as V6_CACHE
+from contextiq.emotion_base import FAMILIES, family_select
+from contextiq.onnx_model import OnnxClassifier, MAX_TOKENS
+from training.dialogue import CACHE, daily_splits
+from contextiq.emotion import text_features, lexical_scores, combine
+from contextiq.neutral import NEUTRAL, neutral_scores, choose_emotions
+from training.support import support_splits, SHA
 from validation.v6_family_benchmark import cached_scores, measure
 from validation.v7_emotion import all_data, add_variants, select_policy, train_rows
 

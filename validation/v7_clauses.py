@@ -7,11 +7,11 @@ from pathlib import Path
 
 import numpy as np
 
-from contextiq.v5.data import CACHE as V5_CACHE, banking
-from contextiq.v5.train import write_json
-from contextiq.v6.assets import CACHE
-from contextiq.v7.intent import RetrievedIntent, rank
-from contextiq.v7.clauses import segments, conflict, rescue
+from contextiq.data import CACHE as V5_CACHE, banking
+from training.train import write_json
+from contextiq.assets import CACHE
+from contextiq.intent import RetrievedIntent, rank
+from contextiq.clauses import segments, conflict, rescue
 
 
 def data(split, seed):

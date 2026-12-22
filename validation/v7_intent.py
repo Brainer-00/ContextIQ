@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from contextiq.v5.data import (
+from contextiq.data import (
     CACHE as V5_CACHE,
     banking,
     outsiders,
@@ -15,12 +15,12 @@ from contextiq.v5.data import (
     normalized,
     digest,
 )
-from contextiq.v5.policy import scope_features, metrics
-from contextiq.v5.train import write_json
-from contextiq.v6.assets import CACHE as V6_CACHE, ASSETS
-from contextiq.v6.intent import Intent, DESCRIPTIONS, suggest
-from contextiq.v6.scope_data import massive, hard_negatives
-from contextiq.v7.intent import Examples, candidate_features, rank
+from contextiq.policy import scope_features, metrics
+from training.train import write_json
+from contextiq.assets import CACHE as V6_CACHE, ASSETS
+from contextiq.intent_base import Intent, DESCRIPTIONS, suggest
+from training.scope_data import massive, hard_negatives
+from contextiq.intent import Examples, candidate_features, rank
 from validation.v6_intent_benchmark import (
     GROUPS,
     evidence_data,

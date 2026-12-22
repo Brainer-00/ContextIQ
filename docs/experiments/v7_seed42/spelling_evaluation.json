@@ -1,0 +1,53 @@
+{
+  "policy": {
+    "threshold": 0.9,
+    "scope": 0.8
+  },
+  "results": {
+    "val": {
+      "typo": {
+        "total": 154,
+        "rescued_correct": 33,
+        "correct": 90,
+        "review": 63,
+        "baseline_correct": 57,
+        "baseline_wrong": 1,
+        "wrong": 1
+      },
+      "clean": {
+        "total": 154,
+        "baseline_correct": 121,
+        "correct": 122,
+        "review": 31,
+        "baseline_wrong": 1,
+        "wrong": 1,
+        "rescued_correct": 1
+      },
+      "unknown": {
+        "total": 120,
+        "review": 120
+      }
+    },
+    "test": {
+      "typo": {
+        "total": 154,
+        "rescued_correct": 33,
+        "correct": 83,
+        "review": 71,
+        "baseline_correct": 50
+      },
+      "clean": {
+        "total": 154,
+        "baseline_correct": 126,
+        "correct": 126,
+        "review": 28
+      },
+      "unknown": {
+        "total": 120,
+        "review": 119,
+        "baseline_wrong": 1,
+        "wrong": 1
+      }
+    }
+  }
+}

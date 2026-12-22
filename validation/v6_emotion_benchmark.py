@@ -7,11 +7,11 @@ import csv
 import numpy as np
 from sklearn.metrics import f1_score, precision_score, recall_score
 
-from contextiq.v5.predict import input_problem
-from contextiq.v5.train import write_json
-from contextiq.v6.assets import CACHE, ASSETS, fetch
-from contextiq.v6.emotion import LABELS, predict_scores, selection, calibrate
-from contextiq.v6.onnx_model import OnnxClassifier, MAX_TOKENS
+from contextiq.input import input_problem
+from training.train import write_json
+from contextiq.assets import CACHE, ASSETS, fetch
+from contextiq.emotion_base import LABELS, predict_scores, selection, calibrate
+from contextiq.onnx_model import OnnxClassifier, MAX_TOKENS
 
 
 def load_rows(cache, split):

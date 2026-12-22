@@ -7,13 +7,13 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from contextiq.v5.data import CACHE as V5_CACHE, banking, outsiders, normalized, digest
-from contextiq.v5.train import predict_batches, write_json
-from contextiq.v6.assets import CACHE
-from contextiq.v6.intent import Intent, suggest
-from contextiq.v6.scope_data import massive, hard_negatives
-from contextiq.v7.intent import Examples, rank
-from contextiq.v7.groups import Topics, GROUPS_PATH
+from contextiq.data import CACHE as V5_CACHE, banking, outsiders, normalized, digest
+from training.train import predict_batches, write_json
+from contextiq.assets import CACHE
+from contextiq.intent_base import Intent, suggest
+from training.scope_data import massive, hard_negatives
+from contextiq.intent import Examples, rank
+from contextiq.groups import Topics, GROUPS_PATH
 from validation.v7_intent import attach_neighbors, evaluate
 from validation.v6_intent_benchmark import encode, split_validation
 

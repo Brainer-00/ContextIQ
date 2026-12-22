@@ -4,15 +4,14 @@ import argparse
 import json
 from pathlib import Path
 
-from contextiq.v5.train import write_json
-from contextiq.v6.predict import Analyzer as Previous
-from contextiq.v7.predict import Analyzer
-from contextiq.v7.groups import Topics
+from training.train import write_json
+from contextiq.analyzer import Analyzer
+from contextiq.groups import Topics
 
 
 def summarize(rows):
     report = {}
-    for key in ("v6", "v7"):
+    for key in ("final",):
         known = [r for r in rows if r["intent"] is not None]
         other = [r for r in rows if r["intent"] is None]
         e = [r for r in rows if r["emotion"] is not None]
@@ -46,23 +45,22 @@ def summarize(rows):
         }
     known = [r for r in rows if r["intent"] is not None]
     other = [r for r in rows if r["intent"] is None]
-    report["v7"]["topic_correct"] = sum(
-        r["v7"]["topic"] == r["expected_topic"] for r in known
+    report["final"]["topic_correct"] = sum(
+        r["final"]["topic"] == r["expected_topic"] for r in known
     )
-    report["v7"]["topic_wrong"] = sum(
-        r["v7"]["topic"] is not None and r["v7"]["topic"] != r["expected_topic"]
+    report["final"]["topic_wrong"] = sum(
+        r["final"]["topic"] is not None and r["final"]["topic"] != r["expected_topic"]
         for r in known
     )
-    report["v7"]["topic_review"] = sum(r["v7"]["topic"] is None for r in known)
-    report["v7"]["unknown_topic_rejected"] = sum(
-        r["v7"]["topic"] is None for r in other
+    report["final"]["topic_review"] = sum(r["final"]["topic"] is None for r in known)
+    report["final"]["unknown_topic_rejected"] = sum(
+        r["final"]["topic"] is None for r in other
     )
     return report
 
 
-def run(root, base):
+def run(root):
     current = Analyzer(root)
-    previous = Previous(base)
     cases = json.loads(
         Path(__file__).with_name("v7_cases.json").read_text(encoding="utf-8")
     )
@@ -79,7 +77,7 @@ def run(root, base):
             if intent
             else None,
         }
-        for key, model in (("v6", previous), ("v7", current)):
+        for key, model in (("final", current),):
             pred = model.analyze(text)
             i = pred["intent"]
             e = pred["emotion"]
@@ -100,6 +98,5 @@ def run(root, base):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--root", type=Path, required=True)
-    p.add_argument("--base", type=Path, default=Path("runs/v6_seed42"))
     a = p.parse_args()
-    run(a.root, a.base)
+    run(a.root)

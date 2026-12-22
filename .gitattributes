@@ -1,0 +1,3 @@
+contextiq/intents.json -text
+contextiq/intent_groups.json -text
+contextiq/spelling.json -text

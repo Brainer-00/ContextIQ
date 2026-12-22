@@ -1,6 +1,0 @@
-tensorflow==2.21.0
-keras==3.13.2
-onnxruntime>=1.20,<2
-tokenizers==0.22.1
-numpy>=1.26,<3
-scikit-learn>=1.5,<2

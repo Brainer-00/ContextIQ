@@ -8,15 +8,15 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import SGDClassifier
 
-from contextiq.v5.data import digest, normalized
-from contextiq.v5.predict import input_problem
-from contextiq.v5.train import write_json
-from contextiq.v6.assets import CACHE as V6_CACHE
-from contextiq.v6.emotion import FAMILIES, family_select, group_truth
-from contextiq.v6.onnx_model import OnnxClassifier, MAX_TOKENS
-from contextiq.v7.dialogue import daily_splits, CACHE
-from contextiq.v7.emotion import text_features, lexical_scores
-from contextiq.v7.support import support_splits
+from contextiq.data import digest, normalized
+from contextiq.input import input_problem
+from training.train import write_json
+from contextiq.assets import CACHE as V6_CACHE
+from contextiq.emotion_base import FAMILIES, family_select, group_truth
+from contextiq.onnx_model import OnnxClassifier, MAX_TOKENS
+from training.dialogue import daily_splits, CACHE
+from contextiq.emotion import text_features, lexical_scores
+from training.support import support_splits
 from validation.v7_emotion import train_rows, onehot
 from validation.v6_emotion_benchmark import load_rows
 from validation.v6_emotion_cross_domain import dair_rows
@@ -123,7 +123,7 @@ def points(texts, y, model, basic, lexical, cache, split):
 
 
 def run(root):
-    from contextiq.v7.emotion import evidence, combine
+    from contextiq.emotion import evidence, combine
 
     support = support_splits()
     daily = daily_splits()

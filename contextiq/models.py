@@ -1,48 +1,47 @@
+"""Trainable MLP and 1D CNN heads over identical frozen token features."""
+
 import keras
-from keras import layers
+from keras import layers, ops
 
-VOCAB_SIZE = 12000
-SEQUENCE_LENGTH = 48
-EMBEDDING_DIM = 64
+from .encoder import LENGTH, DIM
+
+ARCHITECTURES = ("mlp", "cnn")
 
 
-def fit_vectorizer(texts):
-    vectorizer = layers.TextVectorization(
-        max_tokens=VOCAB_SIZE, output_sequence_length=SEQUENCE_LENGTH,
+def build(architecture, classes):
+    inputs = keras.Input((LENGTH, DIM), name="contextual_tokens")
+    mask = ops.any(ops.not_equal(inputs, 0), axis=-1, keepdims=True)
+    tokens = layers.LayerNormalization(center=False, scale=False)(inputs)
+    tokens = ops.where(mask, tokens, 0.0)
+    mean = ops.sum(tokens, axis=1) / ops.maximum(
+        ops.sum(ops.cast(mask, tokens.dtype), axis=1), 1.0
     )
-    vectorizer.adapt(texts)
-    return vectorizer
-
-
-def build_model(architecture, vocab_size, num_classes, embedding_matrix=None):
-    tokens = keras.Input(shape=(SEQUENCE_LENGTH,), dtype="int32", name="tokens")
-    dim = EMBEDDING_DIM if embedding_matrix is None else embedding_matrix.shape[1]
-    initializer = "uniform" if embedding_matrix is None else keras.initializers.Constant(embedding_matrix)
-    x = layers.Embedding(vocab_size, dim, embeddings_initializer=initializer,
-                         mask_zero=architecture == "bilstm")(tokens)
-    if architecture == "cnn":
-        x = keras.ops.where(keras.ops.expand_dims(keras.ops.not_equal(tokens, 0), -1), x, 0.0)
-        x = layers.Conv1D(128, 3, padding="same", activation="relu")(x)
-        x = keras.ops.where(keras.ops.expand_dims(keras.ops.not_equal(tokens, 0), -1), x, 0.0)
-        x = layers.GlobalMaxPooling1D()(x)
-    elif architecture == "bilstm":
-        x = layers.Bidirectional(layers.LSTM(32))(x)
+    if architecture == "mlp":
+        maximum = ops.max(ops.where(mask, tokens, -1e6), axis=1)
+        maximum = ops.where(ops.any(mask, axis=1), maximum, 0.0)
+        x = layers.Concatenate()([mean, maximum])
+        x = layers.Dense(128, activation="relu")(x)
+        x = layers.Dropout(0.25)(x)
+        x = layers.Dense(64, activation="relu")(x)
+    elif architecture == "cnn":
+        projected = layers.Dense(64, activation="relu")(tokens)
+        projected = ops.where(mask, projected, 0.0)
+        branches = [mean]
+        for width in (3, 5):
+            conv = layers.Conv1D(32, width, padding="same", activation="relu")(
+                projected
+            )
+            branches.append(layers.GlobalMaxPooling1D()(ops.where(mask, conv, 0.0)))
+        x = layers.Concatenate()(branches)
+        x = layers.Dense(128, activation="relu")(x)
     else:
-        raise ValueError(f"Unknown architecture: {architecture}")
-    x = layers.Dense(64, activation="relu")(x)
-    x = layers.Dropout(0.3)(x)
-    outputs = layers.Dense(num_classes, activation="softmax")(x)
-    model = keras.Model(tokens, outputs, name=architecture)
+        raise ValueError("Unknown architecture")
+    x = layers.Dropout(0.25)(x)
+    outputs = layers.Dense(classes, activation="softmax")(x)
+    model = keras.Model(inputs, outputs, name=architecture)
     model.compile(
-        optimizer=keras.optimizers.Adam(learning_rate=0.001),
+        optimizer=keras.optimizers.Adam(0.001),
         loss="sparse_categorical_crossentropy",
         metrics=["accuracy"],
     )
     return model
-
-
-def export_model(model, vectorizer, path):
-    text = keras.Input(shape=(), dtype="string", name="text")
-    inference_model = keras.Model(text, model(vectorizer(text)))
-    inference_model.save(path)
-    return inference_model

@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from contextiq.v5.data import (
+from contextiq.data import (
     CACHE as V5_CACHE,
     banking,
     outsiders,
@@ -15,12 +15,12 @@ from contextiq.v5.data import (
     normalized,
     digest,
 )
-from contextiq.v5.policy import pooled, scope_features, scope_scores, consensus, metrics
-from contextiq.v5.predict import input_problem
-from contextiq.v5.train import predict_batches, write_json
-from contextiq.v6.assets import CACHE, ASSETS
-from contextiq.v6.intent import Intent, DESCRIPTIONS, ranking, suggest
-from contextiq.v6.scope_data import massive, hard_negatives
+from contextiq.policy import pooled, scope_features, scope_scores, consensus, metrics
+from contextiq.input import input_problem
+from training.train import predict_batches, write_json
+from contextiq.assets import CACHE, ASSETS
+from contextiq.intent_base import Intent, DESCRIPTIONS, ranking, suggest
+from training.scope_data import massive, hard_negatives
 
 GROUPS = ("known", "clinc", "massive", "hard")
 
@@ -44,7 +44,7 @@ def fit_scope(model, bank, clinc, extra, hard):
         entry = model.manifest["manifest"]["tasks"][name]["splits"]["train"]
         path = V5_CACHE / entry["features"]
         if path.exists():
-            from contextiq.v5.data import digest
+            from contextiq.data import digest
 
             if entry.get("sha256") and digest(path) != entry["sha256"]:
                 raise ValueError(

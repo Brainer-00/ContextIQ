@@ -6,10 +6,10 @@ from pathlib import Path
 
 import numpy as np
 
-from contextiq.v5.data import CACHE, banking
-from contextiq.v5.train import write_json
-from contextiq.v7.predict import Analyzer
-from contextiq.v7.groups import Topics
+from contextiq.data import CACHE, banking
+from training.train import write_json
+from contextiq.analyzer import Analyzer
+from contextiq.groups import Topics
 
 # Never used for training; these suffixes were written independently of the
 # augmentation phrases used by the V5 training pipeline.

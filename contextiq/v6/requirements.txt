@@ -1,2 +1,0 @@
--r ../v5/requirements.txt
-pyarrow>=17,<25

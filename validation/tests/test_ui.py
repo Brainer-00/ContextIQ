@@ -9,8 +9,10 @@ from unittest.mock import patch
 ROOT = Path("runs/v4_seed42")
 
 
-@unittest.skipUnless(importlib.util.find_spec("fastapi") and importlib.util.find_spec("httpx"),
-                     "Optional UI dependencies unavailable")
+@unittest.skipUnless(
+    importlib.util.find_spec("fastapi") and importlib.util.find_spec("httpx"),
+    "Optional UI dependencies unavailable",
+)
 class UITests(unittest.TestCase):
     def setUp(self):
         from fastapi.testclient import TestClient
@@ -32,25 +34,39 @@ class UITests(unittest.TestCase):
         with self.assertLogs("ui.app", level="ERROR"):
             self.assertEqual(self.client.get("/api/experiment").status_code, 503)
         for text in ("!!!", "hello " * 97, "a" * 4001):
-            self.assertEqual(self.client.post("/api/analyze", json={"message": text}).status_code, 422)
+            self.assertEqual(
+                self.client.post("/api/analyze", json={"message": text}).status_code,
+                422,
+            )
 
     def test_analysis_passes_consensus_through(self):
-        expected = {"mlp": {}, "cnn": {}, "consensus": {"status": "review", "suggestion": None}}
+        expected = {
+            "mlp": {},
+            "cnn": {},
+            "consensus": {"status": "review", "suggestion": None},
+        }
         with patch("ui.app.analyze", return_value=expected) as mock:
-            response = self.client.post("/api/analyze", json={"message": "A plant grows here."})
+            response = self.client.post(
+                "/api/analyze", json={"message": "A plant grows here."}
+            )
         self.assertEqual(response.json(), expected)
         mock.assert_called_once_with("A plant grows here.", self.root.resolve())
 
     def test_inference_error_is_not_exposed(self):
         with patch("ui.app.analyze", side_effect=ValueError("private error")):
             with self.assertLogs("ui.app", level="ERROR"):
-                result = self.client.post("/api/analyze", json={"message": "A plant grows here."})
+                result = self.client.post(
+                    "/api/analyze", json={"message": "A plant grows here."}
+                )
         self.assertEqual(result.status_code, 503)
         self.assertNotIn("private error", result.text)
 
-    @unittest.skipUnless((ROOT / "benchmark.json").is_file(), "V4 benchmark unavailable")
+    @unittest.skipUnless(
+        (ROOT / "benchmark.json").is_file(), "V4 benchmark unavailable"
+    )
     def test_saved_experiment_and_stale_records(self):
         from ui.app import experiment_data
+
         for name in ("run.json", "benchmark.json", "mlp.keras", "cnn.keras"):
             shutil.copy(ROOT / name, self.root / name)
         data = experiment_data(self.root)

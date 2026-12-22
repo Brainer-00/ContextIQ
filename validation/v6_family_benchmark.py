@@ -5,17 +5,17 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import f1_score, recall_score
 
-from contextiq.v5.predict import input_problem
-from contextiq.v5.train import write_json
-from contextiq.v6.assets import ASSETS, CACHE
-from contextiq.v6.emotion import (
+from contextiq.input import input_problem
+from training.train import write_json
+from contextiq.assets import ASSETS, CACHE
+from contextiq.emotion_base import (
     FAMILIES,
     group_truth,
     family_scores,
     family_select,
     family_calibrate,
 )
-from contextiq.v6.onnx_model import OnnxClassifier, MAX_TOKENS
+from contextiq.onnx_model import OnnxClassifier, MAX_TOKENS
 from validation.v6_emotion_benchmark import load_rows
 
 
@@ -53,8 +53,8 @@ def measure(y, chosen, raw):
 
 
 def cached_scores(model, name, texts, cache, split):
-    from contextiq.v6.emotion import predict_scores
-    from contextiq.v6.onnx_model import softmax
+    from contextiq.emotion_base import predict_scores
+    from contextiq.onnx_model import softmax
 
     path = cache / f"{name}_{split}_singleton.npy"
     if not path.exists():

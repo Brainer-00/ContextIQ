@@ -1,2 +1,1 @@
--r ../v6/requirements.txt
-langid==1.1.6
+-r ../../requirements.txt

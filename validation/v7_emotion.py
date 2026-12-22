@@ -4,48 +4,24 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from urllib.request import urlretrieve
 
 import numpy as np
 import pyarrow.parquet as pq
 from sklearn.linear_model import SGDClassifier
 
-from contextiq.v5.data import digest, normalized
-from contextiq.v5.predict import input_problem
-from contextiq.v5.train import write_json
-from contextiq.v6.assets import ASSETS, CACHE as V6_CACHE
-from contextiq.v6.emotion import FAMILIES, LABELS, group_truth, family_select
-from contextiq.v6.onnx_model import OnnxClassifier, MAX_TOKENS
-from contextiq.v7.dialogue import CACHE, daily_splits, HASHES
-from contextiq.v7.emotion import text_features, lexical_scores, evidence, combine
+from contextiq.data import digest, normalized
+from contextiq.input import input_problem
+from training.train import write_json
+from contextiq.assets import ASSETS, CACHE as V6_CACHE
+from contextiq.emotion_base import FAMILIES, LABELS, group_truth, family_select
+from contextiq.onnx_model import OnnxClassifier, MAX_TOKENS
+from training.dialogue import CACHE, daily_splits, HASHES
+from contextiq.emotion import text_features, lexical_scores, evidence, combine
 from validation.v6_emotion_benchmark import load_rows
 from validation.v6_emotion_cross_domain import dair_rows, datasets, scores
 from validation.v6_family_benchmark import cached_scores, measure
 
-TRAIN = {
-    "go-train.tsv": (
-        "https://raw.githubusercontent.com/google-research/google-research/master/goemotions/data/train.tsv",
-        "1c254a142be5c00e80d819b9ae1bbd36d94b2eeb8f4b1271846508d57e57d9c5",
-    ),
-    "dair-train.parquet": (
-        "https://huggingface.co/datasets/dair-ai/emotion/resolve/cab853a1dbdf4c42c2b3ef2173804746df8825fe/split/train-00000-of-00001.parquet",
-        "10817f0f2ea42358bc62f69a09dfb8bd71701727df6d5a387bea742f3ea06417",
-    ),
-}
-
-
-def fetch_train(name, cache):
-    path = cache / name
-    if not path.exists():
-        temp = path.with_suffix(".part")
-        urlretrieve(TRAIN[name][0], temp)
-        if digest(temp) != TRAIN[name][1]:
-            temp.unlink()
-            raise ValueError("Training dataset checksum mismatch")
-        temp.replace(path)
-    if digest(path) != TRAIN[name][1]:
-        raise ValueError("Training dataset checksum mismatch")
-    return path
+from training.emotion_data import TRAIN, fetch_train
 
 
 def onehot(labels):

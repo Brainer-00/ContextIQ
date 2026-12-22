@@ -10,8 +10,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from contextiq.v4.data import LABELS, digest
-from contextiq.v4.predict import analyze, load_run
+from ui.legacy.data import LABELS, digest
+from ui.legacy.predict import analyze, load_run
 
 STATIC = Path(__file__).resolve().parent / "static"
 DEFAULT_ROOT = Path("runs/v4_seed42")

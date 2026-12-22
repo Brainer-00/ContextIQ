@@ -1,1 +1,0 @@
-{"intent":{"total":64,"raw_label_changes":{"mlp":4,"cnn":1},"policy_changes":2,"max_score_difference":{"mlp":0.26799649000167847,"cnn":0.1495581567287445}},"sentiment":{"total":64,"raw_label_changes":{"mlp":5,"cnn":6},"policy_changes":2,"max_score_difference":{"mlp":0.12387138605117798,"cnn":0.17100076377391815}}}

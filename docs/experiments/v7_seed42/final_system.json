@@ -1,0 +1,23 @@
+{
+  "summary": {
+    "final": {
+      "intent_known": 32,
+      "intent_correct": 10,
+      "intent_wrong": 0,
+      "intent_review": 22,
+      "unknown_total": 33,
+      "unknown_rejected": 33,
+      "emotion_known": 59,
+      "emotion_correct": 15,
+      "emotion_exact": 14,
+      "emotion_wrong": 5,
+      "emotion_review": 39,
+      "invalid_total": 6,
+      "invalid_rejected": 6,
+      "topic_correct": 13,
+      "topic_wrong": 0,
+      "topic_review": 19,
+      "unknown_topic_rejected": 33
+    }
+  }
+}

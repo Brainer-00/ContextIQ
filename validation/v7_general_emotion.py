@@ -6,12 +6,12 @@ from pathlib import Path
 
 import numpy as np
 
-from contextiq.v5.train import write_json
-from contextiq.v6.assets import CACHE as V6_CACHE
-from contextiq.v6.emotion import family_select
-from contextiq.v6.onnx_model import OnnxClassifier
-from contextiq.v7.dialogue import CACHE, daily_splits
-from contextiq.v7.emotion import combine
+from training.train import write_json
+from contextiq.assets import CACHE as V6_CACHE
+from contextiq.emotion_base import family_select
+from contextiq.onnx_model import OnnxClassifier
+from training.dialogue import CACHE, daily_splits
+from contextiq.emotion import combine
 from validation.v6_family_benchmark import measure
 from validation.v7_emotion import all_data, add_variants
 

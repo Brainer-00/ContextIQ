@@ -8,3 +8,4 @@ runs/
 *.keras
 *.zip
 .env
+.ruff_cache/
