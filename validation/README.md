@@ -2,7 +2,7 @@
 
 Run these from the repository root with the reference artifact and installed requirements.
 
-- `python -m unittest discover -s validation/tests -v` — input, model roundtrip, policies, artifact mappings, and optional legacy UI contract tests.
+- `python -m unittest discover -s validation/tests -v` — input, model roundtrip, policies, artifact mappings, and dashboard API contract tests.
 - `python -m validation.v7_system --root runs/v7_seed42` — 65 independently authored cases for both branches.
 - `python -m validation.v7_stress --root runs/v7_seed42` — 281 controlled transforms including typos, appended emotions and multiple requests.
 - `python -m validation.final_spelling --root runs/v7_seed42` and `python -m validation.final_spelling_full` — incremental spelling recovery evaluation.

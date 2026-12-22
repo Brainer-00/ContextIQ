@@ -2,7 +2,7 @@
 
 import json
 import numpy as np
-from contextiq.data import normalized
+from training.data import normalized
 from contextiq.assets import CACHE, fetch
 
 # These corpora describe non-banking services, not bank support labels.

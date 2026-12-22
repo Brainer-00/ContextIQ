@@ -1,12 +1,8 @@
 import importlib.util
-import json
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
-
-ROOT = Path("runs/v4_seed42")
+from unittest.mock import Mock, patch
 
 
 @unittest.skipUnless(
@@ -23,37 +19,66 @@ class UITests(unittest.TestCase):
         self.root = Path(folder.name)
         self.client = TestClient(create_app(self.root))
 
+    def artifacts(self):
+        from ui.app import ARTIFACTS
+
+        for name in ARTIFACTS:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+
     def test_page_and_missing_artifacts(self):
         page = self.client.get("/")
         self.assertEqual(page.status_code, 200)
-        self.assertIn("DBpedia-14", page.text)
-        self.assertNotIn("BiLSTM", page.text)
-        for asset in ("style.css", "app.js", "theme.js", "logo.svg"):
+        self.assertIn("Message analyzer", page.text)
+        self.assertNotIn("DBpedia", page.text)
+        for asset in (
+            "style.css",
+            "app.js",
+            "theme.js",
+            "contextiq-mark.svg",
+            "research.js",
+            "components.js",
+        ):
             self.assertEqual(self.client.get("/assets/" + asset).status_code, 200)
+        self.assertEqual(
+            self.client.get("/favicon.ico").content,
+            self.client.get("/assets/contextiq-mark.svg").content,
+        )
         self.assertFalse(self.client.get("/api/status").json()["models_present"])
-        with self.assertLogs("ui.app", level="ERROR"):
-            self.assertEqual(self.client.get("/api/experiment").status_code, 503)
-        for text in ("!!!", "hello " * 97, "a" * 4001):
+        self.assertEqual(
+            self.client.post("/api/analyze", json={"message": "hello"}).status_code, 503
+        )
+        for body in (
+            {"message": "  "},
+            {"message": "a" * 4001},
+            {"message": "hello", "mode": "unknown"},
+        ):
             self.assertEqual(
-                self.client.post("/api/analyze", json={"message": text}).status_code,
-                422,
+                self.client.post("/api/analyze", json=body).status_code, 422
             )
 
-    def test_analysis_passes_consensus_through(self):
-        expected = {
-            "mlp": {},
-            "cnn": {},
-            "consensus": {"status": "review", "suggestion": None},
+    def test_analysis_passes_mode_and_reuses_model(self):
+        self.artifacts()
+        result = {
+            "intent": {"suggestion_level": "review"},
+            "emotion": {"suggested": []},
         }
-        with patch("ui.app.analyze", return_value=expected) as mock:
-            response = self.client.post(
-                "/api/analyze", json={"message": "A plant grows here."}
-            )
-        self.assertEqual(response.json(), expected)
-        mock.assert_called_once_with("A plant grows here.", self.root.resolve())
+        analyzer = Mock()
+        analyzer.analyze.return_value = result
+        with patch("ui.app.load_analyzer", return_value=analyzer) as load:
+            for mode in ("balanced", "strict"):
+                response = self.client.post(
+                    "/api/analyze", json={"message": "  Test text. ", "mode": mode}
+                )
+                self.assertEqual(response.json(), result)
+                analyzer.analyze.assert_called_with("Test text.", mode)
+        load.assert_called_once_with(self.root.resolve())
+        self.assertTrue(self.client.get("/api/status").json()["loaded"])
 
     def test_inference_error_is_not_exposed(self):
-        with patch("ui.app.analyze", side_effect=ValueError("private error")):
+        self.artifacts()
+        with patch("ui.app.load_analyzer", side_effect=ValueError("private error")):
             with self.assertLogs("ui.app", level="ERROR"):
                 result = self.client.post(
                     "/api/analyze", json={"message": "A plant grows here."}
@@ -61,24 +86,15 @@ class UITests(unittest.TestCase):
         self.assertEqual(result.status_code, 503)
         self.assertNotIn("private error", result.text)
 
-    @unittest.skipUnless(
-        (ROOT / "benchmark.json").is_file(), "V4 benchmark unavailable"
-    )
-    def test_saved_experiment_and_stale_records(self):
-        from ui.app import experiment_data
-
-        for name in ("run.json", "benchmark.json", "mlp.keras", "cnn.keras"):
-            shutil.copy(ROOT / name, self.root / name)
-        data = experiment_data(self.root)
-        self.assertEqual(len(data["run"]["labels"]), 14)
-        self.assertEqual(set(data["benchmark"]["models"]), {"mlp", "cnn"})
-        self.assertIn("consensus", data["benchmark"])
-        path = self.root / "benchmark.json"
-        changed = json.loads(path.read_text(encoding="utf-8"))
-        changed["models"]["cnn"]["test"]["accuracy"] = 0.1
-        path.write_text(json.dumps(changed), encoding="utf-8")
-        with self.assertRaises(ValueError):
-            experiment_data(self.root)
+    def test_reference_records_without_local_weights(self):
+        res = self.client.get("/api/experiment")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(len(data["labels"]), 77)
+        self.assertEqual(data["splits"]["test"], 3080)
+        self.assertEqual(set(data["models"]), {"mlp", "cnn"})
+        self.assertEqual(data["exact"]["strict"]["wrong_accepted"], 9)
+        self.assertEqual(data["system"]["unknown_rejected"], 33)
 
 
 if __name__ == "__main__":

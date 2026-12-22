@@ -9,11 +9,13 @@ import numpy as np
 import pyarrow.parquet as pq
 from sklearn.linear_model import SGDClassifier
 
-from contextiq.data import digest, normalized
+from contextiq.data import digest
+from training.data import normalized
 from contextiq.input import input_problem
 from training.train import write_json
 from contextiq.assets import ASSETS, CACHE as V6_CACHE
-from contextiq.emotion_base import FAMILIES, LABELS, group_truth, family_select
+from contextiq.emotion_base import FAMILIES, LABELS, family_select
+from training.emotion_policy import group_truth
 from contextiq.onnx_model import OnnxClassifier, MAX_TOKENS
 from training.dialogue import CACHE, daily_splits, HASHES
 from contextiq.emotion import text_features, lexical_scores, evidence, combine

@@ -7,7 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from contextiq.data import CACHE as V5_CACHE, banking
+from contextiq.data import CACHE as V5_CACHE
+from training.data import banking
 from training.train import write_json
 from contextiq.assets import CACHE
 from contextiq.intent import RetrievedIntent, rank

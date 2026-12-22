@@ -1,90 +1,103 @@
-"""Local dashboard for the current DBpedia experiment."""
-import json
+"""Local dashboard for the final intent and emotion analyzer."""
+
 import logging
 from pathlib import Path
 from threading import Lock
+from typing import Literal
 
-import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from ui.legacy.data import LABELS, digest
-from ui.legacy.predict import analyze, load_run
+from ui.records import experiment_data
 
 STATIC = Path(__file__).resolve().parent / "static"
-DEFAULT_ROOT = Path("runs/v4_seed42")
-MODELS = ("mlp", "cnn")
+DEFAULT_ROOT = Path("runs/v7_seed42")
+ARTIFACTS = (
+    "prior_intent.json",
+    "intent.json",
+    "clauses.json",
+    "topics.json",
+    "emotion_final.json",
+    "emotion.json",
+    "task_emotion.json",
+    "intent_examples.npz",
+    "emotion_weights.npz",
+    "neutral_weights.npz",
+    "task_emotion_weights.npz",
+    "base/run.json",
+    "base/intent_mlp.keras",
+    "base/intent_cnn.keras",
+)
 log = logging.getLogger(__name__)
 
 
 class Message(BaseModel):
     message: str = Field(max_length=4000)
+    mode: Literal["balanced", "strict"] = "balanced"
 
 
-def experiment_data(root):
-    run_file = root / "run.json"
-    run = json.loads(run_file.read_text(encoding="utf-8"))
-    benchmark = json.loads((root / "benchmark.json").read_text(encoding="utf-8"))
-    if (run["version"] != 4 or tuple(run["labels"]) != LABELS
-            or benchmark["run_sha256"] != digest(run_file)
-            or set(run["models"]) != set(MODELS) or set(benchmark["models"]) != set(MODELS)):
-        raise ValueError("Mismatched experiment records.")
-    total = run["audit"]["test"]["count"]
-    for name in MODELS:
-        if digest(root / f"{name}.keras") != run["models"][name]["sha256"]:
-            raise ValueError("Model does not match the benchmark run.")
-        model = benchmark["models"][name]
-        matrix = np.asarray(model["confusion_matrix"])
-        counts = run["audit"]["test"]["class_counts"]
-        if (matrix.shape != (14, 14) or not np.issubdtype(matrix.dtype, np.integer)
-                or (matrix < 0).any() or matrix.sum() != total
-                or not np.array_equal(matrix.sum(axis=1), [counts[str(i)] for i in range(14)])
-                or not np.isclose(matrix.trace() / total, model["test"]["accuracy"], atol=1e-8)):
-            raise ValueError("Invalid confusion matrix.")
-    for name in (*MODELS, "agreement", "consensus"):
-        result = benchmark["models"][name] if name in MODELS else benchmark[name]
-        metrics = result["test"]
-        if metrics["known_total"] != total or not all(
-            0 <= metrics[k] <= 1 for k in ("coverage", "correct_rate", "unknown_rejection")):
-            raise ValueError("Invalid review metrics.")
-    return {"run": run, "benchmark": benchmark}
+def load_analyzer(root):
+    from contextiq.analyzer import Analyzer
+
+    return Analyzer(root)
 
 
 def create_app(root=DEFAULT_ROOT):
     root = Path(root).resolve()
-    app = FastAPI(title="ContextIQ", docs_url=None, redoc_url=None)
+    app = FastAPI(title="ContextIQ", docs_url=None, redoc_url=None, openapi_url=None)
     lock = Lock()
+    analyzer = None
 
     @app.get("/")
     def index():
         return FileResponse(STATIC / "index.html")
 
+    @app.get("/favicon.ico")
+    def favicon():
+        return FileResponse(STATIC / "contextiq-mark.svg", media_type="image/svg+xml")
+
     @app.get("/api/status")
     def status():
-        return {"models_present": all((root / name).is_file()
-                                      for name in ("run.json", "mlp.keras", "cnn.keras"))}
+        missing = [name for name in ARTIFACTS if not (root / name).is_file()]
+        return {
+            "models_present": not missing,
+            "loaded": analyzer is not None,
+            "missing": missing,
+        }
 
     @app.post("/api/analyze")
     def prediction(body: Message):
+        nonlocal analyzer
         text = body.message.strip()
-        if not text or len(text.split()) > 96 or not any(c.isalpha() for c in text):
-            raise HTTPException(422, "Enter an English description of one entity (1–96 words).")
+        if not text:
+            raise HTTPException(422, "Enter a message to analyze.")
+        if any(not (root / name).is_file() for name in ARTIFACTS):
+            raise HTTPException(
+                503, "Extract the final model archive into runs/v7_seed42 and retry."
+            )
         try:
             with lock:
-                return analyze(text, root)
+                if analyzer is None:
+                    analyzer = load_analyzer(root)
+                return analyzer.analyze(text, body.mode)
         except Exception as exc:
             log.exception("Model inference failed")
-            raise HTTPException(503, "Model files could not be loaded or evaluated. Check the saved run.") from exc
+            raise HTTPException(
+                503,
+                "Could not analyze the message. Check the saved models and pretrained asset cache.",
+            ) from exc
 
     @app.get("/api/experiment")
     def experiment():
         try:
-            return experiment_data(root)
+            return experiment_data()
         except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
             log.exception("Experiment records are missing or inconsistent")
-            raise HTTPException(503, "Run the V4 benchmark for this model run to view its results.") from exc
+            raise HTTPException(
+                503, "Saved evaluation records are unavailable."
+            ) from exc
 
     app.mount("/assets", StaticFiles(directory=STATIC), name="assets")
     return app
@@ -101,8 +114,4 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    root = args.root.resolve()
-    if all((root / name).is_file() for name in ("run.json", "mlp.keras", "cnn.keras")):
-        print("Checking saved models…", flush=True)
-        load_run(root)
-    uvicorn.run(create_app(root), host="127.0.0.1", port=args.port)
+    uvicorn.run(create_app(args.root), host="127.0.0.1", port=args.port)

@@ -5,7 +5,8 @@ from urllib.request import urlretrieve
 
 import numpy as np
 
-from contextiq.data import digest, normalized
+from contextiq.data import digest
+from training.data import normalized
 from contextiq.emotion_base import FAMILIES
 
 CACHE = Path(".cache/v7")

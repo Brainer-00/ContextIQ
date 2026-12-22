@@ -1,6 +1,7 @@
 from collections import Counter
 import json
-from contextiq.data import banking, outsiders, CACHE
+from contextiq.data import CACHE
+from training.data import banking, outsiders
 from training.scope_data import massive
 from contextiq.spelling import WORDS, VOCABULARY
 from training.emotion_data import fetch_train

@@ -3,8 +3,9 @@ import unittest
 
 import numpy as np
 
-from contextiq.data import normalized
-from contextiq.emotion_base import FAMILIES, LABELS, MAPPING, family_select, group_truth
+from training.data import normalized
+from contextiq.emotion_base import FAMILIES, LABELS, MAPPING, family_select
+from training.emotion_policy import group_truth
 from contextiq.intent_base import DESCRIPTIONS, ranking, suggest
 from training.scope_data import hard_negatives
 

@@ -5,8 +5,9 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from contextiq.data import clean_splits, normalized
-from contextiq.policy import checked, consensus, decision, metrics, select_policy
+from training.data import clean_splits, normalized
+from contextiq.policy import checked
+from training.policy import consensus, decision, metrics, select_policy
 from contextiq.input import input_problem
 
 

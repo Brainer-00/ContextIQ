@@ -8,13 +8,8 @@ from sklearn.metrics import f1_score, recall_score
 from contextiq.input import input_problem
 from training.train import write_json
 from contextiq.assets import ASSETS, CACHE
-from contextiq.emotion_base import (
-    FAMILIES,
-    group_truth,
-    family_scores,
-    family_select,
-    family_calibrate,
-)
+from contextiq.emotion_base import FAMILIES, family_scores, family_select
+from training.emotion_policy import group_truth, family_calibrate
 from contextiq.onnx_model import OnnxClassifier, MAX_TOKENS
 from validation.v6_emotion_benchmark import load_rows
 

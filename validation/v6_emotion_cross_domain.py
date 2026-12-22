@@ -9,7 +9,8 @@ import pyarrow.parquet as pq
 from contextiq.input import input_problem
 from training.train import write_json
 from contextiq.assets import CACHE, ASSETS, fetch
-from contextiq.emotion_base import FAMILIES, group_truth, family_scores, family_select
+from contextiq.emotion_base import FAMILIES, family_scores, family_select
+from training.emotion_policy import group_truth
 from contextiq.onnx_model import OnnxClassifier, MAX_TOKENS
 from validation.v6_emotion_benchmark import load_rows
 from validation.v6_family_benchmark import cached_scores, measure

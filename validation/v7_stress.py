@@ -6,7 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from contextiq.data import CACHE, banking
+from contextiq.data import CACHE
+from training.data import banking
 from training.train import write_json
 from contextiq.analyzer import Analyzer
 from contextiq.groups import Topics

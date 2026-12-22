@@ -7,15 +7,10 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from contextiq.data import (
-    CACHE as V5_CACHE,
-    banking,
-    outsiders,
-    fingerprint,
-    normalized,
-    digest,
-)
-from contextiq.policy import pooled, scope_features, scope_scores, consensus, metrics
+from contextiq.data import CACHE as V5_CACHE, digest
+from training.data import banking, outsiders, fingerprint, normalized
+from contextiq.policy import pooled, scope_features, scope_scores
+from training.policy import consensus, metrics
 from contextiq.input import input_problem
 from training.train import predict_batches, write_json
 from contextiq.assets import CACHE, ASSETS

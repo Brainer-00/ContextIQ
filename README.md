@@ -30,13 +30,22 @@ python -X utf8 -m contextiq.analyzer --mode strict "My card has disappeared."
 
 Balanced mode improves coverage; strict mode prioritizes withholding uncertain exact labels. Raw candidates and scores are evidence, not verified facts. Review does not mean a prediction is correct. No generated answers or banking actions are involved.
 
+## Dashboard
+
+```powershell
+python -m pip install -r ui/requirements.txt
+python -X utf8 -m ui.app
+```
+
+Open http://127.0.0.1:8000. The dashboard uses the same analyzer and saved weights as the CLI. Comparison charts show the archived seed-42 reference experiment.
+
 ## Repository
 
 - `contextiq/` — active models, encoder, intent and emotion pipelines, input checks and inference policies.
 - `training/` — dataset preparation and reference training.
 - `validation/` — tests, benchmark suites and policy fitting.
 - `docs/` — methods and measured results, including machine-readable records.
-- `ui/` — separate interface; the existing UI is a legacy DBpedia dashboard and is not the current analyzer. Migration is the next phase.
+- `ui/` — local dashboard, API adapter and archived evaluation visualizations.
 - `runs/`, `.cache/` — local artifacts and downloads (not committed).
 
 The former `contextiq.v7.predict` command remains supported as a compatibility wrapper. Earlier implementations are available in Git history, not active source.

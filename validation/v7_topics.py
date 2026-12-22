@@ -7,7 +7,8 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from contextiq.data import CACHE as V5_CACHE, banking, outsiders, normalized, digest
+from contextiq.data import CACHE as V5_CACHE, digest
+from training.data import banking, outsiders, normalized
 from training.train import predict_batches, write_json
 from contextiq.assets import CACHE
 from contextiq.intent_base import Intent, suggest

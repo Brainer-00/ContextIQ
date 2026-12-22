@@ -8,16 +8,10 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from contextiq.data import (
-    CACHE,
-    banking,
-    sentiment,
-    outsiders,
-    fingerprint,
-    digest,
-    SOURCES,
-)
-from contextiq.policy import scope_features, scope_scores, select_policy
+from contextiq.data import CACHE, digest, SOURCES
+from training.data import banking, sentiment, outsiders, fingerprint
+from contextiq.policy import scope_features, scope_scores
+from training.policy import select_policy
 from .prepare import prepare
 
 

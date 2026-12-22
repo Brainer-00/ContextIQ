@@ -1,4 +1,5 @@
-from contextiq.data import CACHE, banking, outsiders
+from contextiq.data import CACHE
+from training.data import banking, outsiders
 from training.scope_data import massive, hard_negatives
 from contextiq.analyzer import Analyzer
 from contextiq.spelling import Spelling

@@ -8,11 +8,13 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import SGDClassifier
 
-from contextiq.data import digest, normalized
+from contextiq.data import digest
+from training.data import normalized
 from contextiq.input import input_problem
 from training.train import write_json
 from contextiq.assets import CACHE as V6_CACHE
-from contextiq.emotion_base import FAMILIES, family_select, group_truth
+from contextiq.emotion_base import FAMILIES, family_select
+from training.emotion_policy import group_truth
 from contextiq.onnx_model import OnnxClassifier, MAX_TOKENS
 from training.dialogue import daily_splits, CACHE
 from contextiq.emotion import text_features, lexical_scores

@@ -10,7 +10,8 @@ from sklearn.metrics import f1_score, precision_score, recall_score
 from contextiq.input import input_problem
 from training.train import write_json
 from contextiq.assets import CACHE, ASSETS, fetch
-from contextiq.emotion_base import LABELS, predict_scores, selection, calibrate
+from contextiq.emotion_base import LABELS, predict_scores
+from training.emotion_policy import selection, calibrate
 from contextiq.onnx_model import OnnxClassifier, MAX_TOKENS
 
 

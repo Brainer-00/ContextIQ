@@ -6,7 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from contextiq.data import CACHE, banking, sentiment, outsiders, fingerprint, digest
+from contextiq.data import CACHE, digest
+from training.data import banking, sentiment, outsiders, fingerprint
 from contextiq.encoder import Encoder
 
 

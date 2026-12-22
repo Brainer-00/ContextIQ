@@ -7,7 +7,8 @@ import json
 
 import numpy as np
 
-from contextiq.data import digest, normalized
+from contextiq.data import digest
+from training.data import normalized
 from .dialogue import CACHE
 
 URL = "https://huggingface.co/datasets/ConvLab/emowoz/resolve/f112371dc2b5a5b07dc113361c997201021724d5/data.zip"

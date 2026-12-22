@@ -5,7 +5,8 @@ from pathlib import Path
 from collections import Counter
 import numpy as np
 
-from contextiq.data import CACHE, banking, outsiders
+from contextiq.data import CACHE
+from training.data import banking, outsiders
 from training.scope_data import massive
 from contextiq.analyzer import Analyzer
 from contextiq.spelling import Spelling, WORDS

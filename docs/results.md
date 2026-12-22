@@ -52,9 +52,9 @@ The earlier unrestricted clause-based emotion rescue and the new strict intent r
 
 ## Software verification
 
-After backend cleanup, 28 active unit tests ran: 27 passed and one optional legacy UI artifact test skipped. Real local CPU inference was exercised with the original frozen artifacts. Windows GPU support is unnecessary; Windows reproduction of this final source revision remains to be checked.
+After the dashboard migration and package cleanup, all 28 unit tests passed. The real analyzer was exercised through the API on CPU, and both complete challenge and transformation stress suites reproduced the archived results. Windows GPU support is unnecessary; the updated dashboard should be smoke-tested on the presentation laptop.
 
-Machine-readable results in [experiments/v7_seed42](experiments/v7_seed42) distinguish individual stages from complete inference. The legacy UI is isolated and its appearance was not changed.
+Machine-readable results in [experiments/v7_seed42](experiments/v7_seed42) distinguish individual stages from complete inference. The dashboard reads the archived metrics separately from live analysis and displays the adopted strict policy rather than the rejected candidate.
 
 ### Original integrated transformation stress suite (281 input messages)
 
