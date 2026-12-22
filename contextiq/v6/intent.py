@@ -86,11 +86,12 @@ class Intent:
             "raw_score": {"mlp": float(a.max()), "cnn": float(b.max())},
         }
 
-    def inspect(self, text, gate):
+    def inspect(self, text, gate, features=None):
         problem = input_problem(text, self.encoder)
         if problem:
             return None, problem
-        features = self.encoder.encode([text])
+        if features is None:
+            features = self.encoder.encode([text])
         a, b = (
             checked(m(features, training=False).numpy())[0]
             for m in self.models.values()
