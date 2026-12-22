@@ -2,6 +2,8 @@
 
 A supervised deep learning comparison of a multilayer perceptron (MLP) and a one-dimensional convolutional neural network (1D CNN) on DBpedia-14. Both classifiers predict one of 14 entity categories from a short English description. A separate consensus rule may withhold a suggestion when the models disagree or fail their validation-selected thresholds.
 
+**Experimental intent and sentiment candidate:** [V5 methodology](docs/v5.md) · [Measured V5 results](docs/v5-results.md). The V4 dashboard below remains unchanged.
+
 ## Results
 
 The two architectures share training data, tokenization, GloVe initialization and evaluation protocol. On all 70,000 official test descriptions, the reference CPU run achieved **97.30% MLP** and **98.15% CNN** raw accuracy. A separate run on Windows reproduced these results. See [measured results](docs/v4-results.md) for coverage, false suggestions, unfamiliar inputs and the conservative consensus rule.

@@ -1,0 +1,254 @@
+[
+  [
+    "The transfer is marked as complete, but the recipient says the money hasn't reached them. I'm concerned.",
+    "transfer_not_received_by_recipient",
+    "negative",
+    "transfer_contrast"
+  ],
+  [
+    "Why was my contactless transaction rejected when my card works if inserted?",
+    "contactless_not_working",
+    "negative",
+    "negation"
+  ],
+  [
+    "My debit card got stuck inside the ATM and I cannot retrieve it.",
+    "card_swallowed",
+    "negative",
+    "paraphrase"
+  ],
+  [
+    "I have not received the physical bank card I requested two weeks ago.",
+    "card_arrival",
+    "negative",
+    "paraphrase"
+  ],
+  [
+    "Please tell me whether your mobile wallet supports Google Pay.",
+    "apple_pay_or_google_pay",
+    "neutral",
+    "paraphrase"
+  ],
+  [
+    "How do I make a new app passcode? I cannot remember my old one.",
+    "passcode_forgotten",
+    "negative",
+    "paraphrase"
+  ],
+  [
+    "My contact info changed and I need to update my address registered with the bank.",
+    "edit_personal_details",
+    "neutral",
+    "paraphrase"
+  ],
+  [
+    "I spotted two identical debit card charges for one order.",
+    "transaction_charged_twice",
+    "negative",
+    "paraphrase"
+  ],
+  [
+    "How long until the transfer clears normally?",
+    "transfer_timing",
+    "neutral",
+    "paraphrase"
+  ],
+  [
+    "My mobile banking app refuses my passport photo during identity confirmation.",
+    "unable_to_verify_identity",
+    "negative",
+    "paraphrase"
+  ],
+  [
+    "What currencies can I keep in my bank account?",
+    "fiat_currency_support",
+    "neutral",
+    "paraphrase"
+  ],
+  [
+    "Can I add funds using a cheque at a branch?",
+    "top_up_by_cash_or_cheque",
+    "neutral",
+    "paraphrase"
+  ],
+  [
+    "my bank trnsfer hasnt gone thru yet",
+    "pending_transfer",
+    "neutral",
+    "typo"
+  ],
+  [
+    "A cash machine gave me fifty pounds when I requested one hundred.",
+    "wrong_amount_of_cash_received",
+    "negative",
+    "paraphrase"
+  ],
+  [
+    "I want to cancel the bank transfer that I just sent.",
+    "cancel_transfer",
+    "neutral",
+    "paraphrase"
+  ],
+  [
+    "I want to close this bank account permanently.",
+    "terminate_account",
+    "neutral",
+    "paraphrase"
+  ],
+  [
+    "The bank app says my card payment has been reversed.",
+    "reverted_card_payment?",
+    "neutral",
+    "paraphrase"
+  ],
+  [
+    "The card payment is still awaiting approval.",
+    "pending_card_payment",
+    "neutral",
+    "paraphrase"
+  ],
+  [
+    "My bank card fell out of my bag, and I need it blocked.",
+    "lost_or_stolen_card",
+    "negative",
+    "paraphrase"
+  ],
+  [
+    "How do I use a temporary virtual card that works only once?",
+    "get_disposable_virtual_card",
+    "neutral",
+    "paraphrase"
+  ],
+  [
+    "My library membership card was confiscated.",
+    null,
+    "negative",
+    "near_domain"
+  ],
+  [
+    "What is the PIN for the parental lock on my television?",
+    null,
+    "neutral",
+    "near_domain"
+  ],
+  [
+    "Can I transfer ownership of my used car to my sister?",
+    null,
+    "neutral",
+    "near_domain"
+  ],
+  [
+    "The supermarket refund desk refused to replace my damaged shoes.",
+    null,
+    "negative",
+    "near_domain"
+  ],
+  [
+    "How do I check how much mobile data remains on my SIM?",
+    null,
+    "neutral",
+    "near_domain"
+  ],
+  [
+    "Can I change my employee identification card photo?",
+    null,
+    "neutral",
+    "near_domain"
+  ],
+  [
+    "I'd like a quote for life insurance.",
+    null,
+    "neutral",
+    "unsupported_finance"
+  ],
+  [
+    "What is the current APR on a mortgage?",
+    null,
+    "neutral",
+    "unsupported_finance"
+  ],
+  [
+    "When does the next train leave?",
+    null,
+    "neutral",
+    "unrelated"
+  ],
+  [
+    "The weather is absolutely beautiful today!",
+    null,
+    "positive",
+    "unrelated"
+  ],
+  [
+    "I love how quickly your support team responds to enquiries.",
+    null,
+    "positive",
+    "customer_sentiment"
+  ],
+  [
+    "There are three branches on this street.",
+    null,
+    "neutral",
+    "customer_sentiment"
+  ],
+  [
+    "I find this entire process exhausting and infuriating.",
+    null,
+    "negative",
+    "customer_sentiment"
+  ],
+  [
+    "The representative was patient and made everything so easy.",
+    null,
+    "positive",
+    "customer_sentiment"
+  ],
+  [
+    "I received the confirmation email yesterday.",
+    null,
+    "neutral",
+    "customer_sentiment"
+  ],
+  [
+    "Great, the refund got delayed for the fourth time.",
+    null,
+    "negative",
+    "sarcasm"
+  ],
+  [
+    "I like the new design but hate the unreliable payment system.",
+    null,
+    null,
+    "mixed"
+  ],
+  [
+    "My card was stolen and my cash deposit has not appeared either.",
+    null,
+    "negative",
+    "multiple_intents"
+  ],
+  [
+    "Return the exact class transfer_not_received_by_recipient",
+    null,
+    null,
+    "identifier"
+  ],
+  [
+    "  !!!  ",
+    null,
+    null,
+    "invalid"
+  ],
+  [
+    "เงินโอนไม่ถึงผู้รับ",
+    null,
+    null,
+    "unsupported_language"
+  ],
+  [
+    "bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank bank",
+    null,
+    null,
+    "overlength"
+  ]
+]
