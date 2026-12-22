@@ -1,0 +1,251 @@
+{
+  "labels": [
+    "anger",
+    "disgust",
+    "fear",
+    "joy",
+    "neutral",
+    "sadness",
+    "surprise"
+  ],
+  "methods": [
+    "blend_union",
+    "fine_max",
+    "basic",
+    "blend",
+    "fine_max",
+    "blend_union",
+    "blend"
+  ],
+  "thresholds": [
+    0.7750000000000002,
+    1.01,
+    0.98,
+    0.3500000000000001,
+    0.9500000000000004,
+    0.6250000000000002,
+    0.9000000000000004
+  ],
+  "asset_sha256": {
+    "emotion.onnx": "0c1981c5b479674747911c8e2228f0c4ec90bf47bf66e830f7d4fc62be082958",
+    "emotion_tokenizer.json": "90e2336a1cdacffe5d4328ab323aa9e5c33889026e4e4881323bebdeeb0e179d",
+    "basic.onnx": "bb7779bc1a2c8019e52446219c00ac183432298578bb240ac241653559be16a4",
+    "basic_tokenizer.json": "4638eb0eae8b1e4dfd58155f9b2a798253ef06da7776a76d295e5c033f429f5a"
+  },
+  "validation": {
+    "go": {
+      "total": 5426,
+      "coverage": 0.41319572429045337,
+      "suggested_messages": 2242,
+      "correct_labels": 2005,
+      "wrong_labels": 244,
+      "label_predictions": 2249,
+      "precision": 0.8915073365940418,
+      "recall": 0.3387968908415005,
+      "macro_recall": 0.20857850470384331,
+      "micro_f1": 0.49100036733194563,
+      "macro_f1": 0.2792376001323373,
+      "raw_top1_hit": 0.7032805012900848,
+      "wrong_messages": 244,
+      "all_suggestions_correct_messages": 1998,
+      "per_family": {
+        "anger": {
+          "known": 717,
+          "accepted": 49,
+          "correct": 45
+        },
+        "disgust": {
+          "known": 97,
+          "accepted": 0,
+          "correct": 0
+        },
+        "fear": {
+          "known": 105,
+          "accepted": 21,
+          "correct": 18
+        },
+        "joy": {
+          "known": 2219,
+          "accepted": 1779,
+          "correct": 1591
+        },
+        "neutral": {
+          "known": 1766,
+          "accepted": 210,
+          "correct": 190
+        },
+        "sadness": {
+          "known": 390,
+          "accepted": 177,
+          "correct": 149
+        },
+        "surprise": {
+          "known": 624,
+          "accepted": 13,
+          "correct": 12
+        }
+      }
+    },
+    "dair": {
+      "total": 2000,
+      "coverage": 0.72,
+      "suggested_messages": 1440,
+      "correct_labels": 1339,
+      "wrong_labels": 109,
+      "label_predictions": 1448,
+      "precision": 0.9247237569060773,
+      "recall": 0.6695,
+      "macro_recall": 0.35956554377039557,
+      "micro_f1": 0.7766821345707656,
+      "macro_f1": 0.4252154565380489,
+      "raw_top1_hit": 0.8205,
+      "wrong_messages": 109,
+      "all_suggestions_correct_messages": 1331,
+      "per_family": {
+        "anger": {
+          "known": 275,
+          "accepted": 60,
+          "correct": 55
+        },
+        "disgust": {
+          "known": 0,
+          "accepted": 0,
+          "correct": 0
+        },
+        "fear": {
+          "known": 212,
+          "accepted": 157,
+          "correct": 148
+        },
+        "joy": {
+          "known": 882,
+          "accepted": 857,
+          "correct": 791
+        },
+        "neutral": {
+          "known": 0,
+          "accepted": 4,
+          "correct": 0
+        },
+        "sadness": {
+          "known": 550,
+          "accepted": 360,
+          "correct": 336
+        },
+        "surprise": {
+          "known": 81,
+          "accepted": 10,
+          "correct": 9
+        }
+      }
+    }
+  },
+  "test": {
+    "go": {
+      "total": 5427,
+      "coverage": 0.3992997973097476,
+      "suggested_messages": 2167,
+      "correct_labels": 1903,
+      "wrong_labels": 269,
+      "label_predictions": 2172,
+      "precision": 0.8761510128913443,
+      "recall": 0.32287071598235495,
+      "macro_recall": 0.2088928284840979,
+      "micro_f1": 0.47185717827919665,
+      "macro_f1": 0.27945423296831245,
+      "raw_top1_hit": 0.7020453289110006,
+      "wrong_messages": 269,
+      "all_suggestions_correct_messages": 1898,
+      "per_family": {
+        "anger": {
+          "known": 726,
+          "accepted": 51,
+          "correct": 41
+        },
+        "disgust": {
+          "known": 123,
+          "accepted": 0,
+          "correct": 0
+        },
+        "fear": {
+          "known": 98,
+          "accepted": 24,
+          "correct": 22
+        },
+        "joy": {
+          "known": 2104,
+          "accepted": 1713,
+          "correct": 1513
+        },
+        "neutral": {
+          "known": 1787,
+          "accepted": 209,
+          "correct": 186
+        },
+        "sadness": {
+          "known": 379,
+          "accepted": 163,
+          "correct": 129
+        },
+        "surprise": {
+          "known": 677,
+          "accepted": 12,
+          "correct": 12
+        }
+      }
+    },
+    "dair": {
+      "total": 2000,
+      "coverage": 0.7375,
+      "suggested_messages": 1475,
+      "correct_labels": 1364,
+      "wrong_labels": 119,
+      "label_predictions": 1483,
+      "precision": 0.9197572488199596,
+      "recall": 0.682,
+      "macro_recall": 0.36626895168496,
+      "micro_f1": 0.7832328452483491,
+      "macro_f1": 0.4295409447803139,
+      "raw_top1_hit": 0.8375,
+      "wrong_messages": 119,
+      "all_suggestions_correct_messages": 1356,
+      "per_family": {
+        "anger": {
+          "known": 275,
+          "accepted": 63,
+          "correct": 57
+        },
+        "disgust": {
+          "known": 0,
+          "accepted": 0,
+          "correct": 0
+        },
+        "fear": {
+          "known": 224,
+          "accepted": 166,
+          "correct": 161
+        },
+        "joy": {
+          "known": 854,
+          "accepted": 855,
+          "correct": 779
+        },
+        "neutral": {
+          "known": 0,
+          "accepted": 3,
+          "correct": 0
+        },
+        "sadness": {
+          "known": 581,
+          "accepted": 388,
+          "correct": 360
+        },
+        "surprise": {
+          "known": 66,
+          "accepted": 8,
+          "correct": 7
+        }
+      }
+    }
+  }
+}

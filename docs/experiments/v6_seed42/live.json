@@ -1,0 +1,240 @@
+[
+  {
+    "text": "My transfer was successful, but the receiving person didn't get the transfer amount, I am worried",
+    "intent": {
+      "suggested": null,
+      "reason": "Needs review: insufficient combined evidence.",
+      "mode": "balanced",
+      "evidence_score": 0.43506729004466743,
+      "candidate": "transfer_not_received_by_recipient",
+      "models": {
+        "mlp": {
+          "label": "transfer_fee_charged",
+          "score": 0.5221477150917053
+        },
+        "cnn": {
+          "label": "transfer_fee_charged",
+          "score": 0.6901598572731018
+        }
+      },
+      "scope_score": 0.9997760168109251
+    },
+    "emotion": [],
+    "fine": [
+      {
+        "label": "nervousness",
+        "display": "Worry / nervousness",
+        "score": 0.49821728467941284
+      },
+      {
+        "label": "fear",
+        "display": "Fear",
+        "score": 0.12474674731492996
+      }
+    ]
+  },
+  {
+    "text": "I am really angry that my card payment was declined.",
+    "intent": {
+      "suggested": "declined_card_payment",
+      "reason": "Validated evidence policy passed.",
+      "mode": "balanced",
+      "evidence_score": 0.9672549525727635,
+      "candidate": "declined_card_payment",
+      "models": {
+        "mlp": {
+          "label": "declined_card_payment",
+          "score": 0.9759372472763062
+        },
+        "cnn": {
+          "label": "declined_card_payment",
+          "score": 0.9844526648521423
+        }
+      },
+      "scope_score": 0.9928458780549716
+    },
+    "emotion": [
+      {
+        "label": "anger",
+        "display": "Anger / frustration"
+      }
+    ],
+    "fine": [
+      {
+        "label": "anger",
+        "display": "Anger",
+        "score": 0.7200882434844971
+      },
+      {
+        "label": "annoyance",
+        "display": "Annoyance / frustration",
+        "score": 0.25210040807724
+      }
+    ]
+  },
+  {
+    "text": "I am so sad because I lost my dog.",
+    "intent": {
+      "suggested": null,
+      "reason": "Outside supported banking scope.",
+      "mode": "balanced",
+      "evidence_score": null,
+      "candidate": null,
+      "models": {
+        "mlp": {
+          "label": "lost_or_stolen_phone",
+          "score": 0.9417300224304199
+        },
+        "cnn": {
+          "label": "lost_or_stolen_phone",
+          "score": 0.7353729009628296
+        }
+      },
+      "scope_score": 0.05186649291492834
+    },
+    "emotion": [
+      {
+        "label": "sadness",
+        "display": "Sadness / disappointment"
+      }
+    ],
+    "fine": [
+      {
+        "label": "sadness",
+        "display": "Sadness",
+        "score": 0.917316198348999
+      },
+      {
+        "label": "disappointment",
+        "display": "Disappointment",
+        "score": 0.06710422784090042
+      }
+    ]
+  },
+  {
+    "text": "I am thrilled that my refund finally arrived.",
+    "intent": {
+      "suggested": null,
+      "reason": "Outside supported banking scope.",
+      "mode": "balanced",
+      "evidence_score": null,
+      "candidate": null,
+      "models": {
+        "mlp": {
+          "label": "Refund_not_showing_up",
+          "score": 0.9725456833839417
+        },
+        "cnn": {
+          "label": "Refund_not_showing_up",
+          "score": 0.9890776872634888
+        }
+      },
+      "scope_score": 0.07678306683058918
+    },
+    "emotion": [
+      {
+        "label": "joy",
+        "display": "Joy / positive emotion"
+      }
+    ],
+    "fine": [
+      {
+        "label": "excitement",
+        "display": "Excitement",
+        "score": 0.5925872325897217
+      },
+      {
+        "label": "joy",
+        "display": "Joy",
+        "score": 0.5660496950149536
+      }
+    ]
+  },
+  {
+    "text": "My library account needs a new password.",
+    "intent": {
+      "suggested": null,
+      "reason": "Outside supported banking scope.",
+      "mode": "balanced",
+      "evidence_score": null,
+      "candidate": null,
+      "models": {
+        "mlp": {
+          "label": "passcode_forgotten",
+          "score": 0.9933575987815857
+        },
+        "cnn": {
+          "label": "passcode_forgotten",
+          "score": 0.9960083961486816
+        }
+      },
+      "scope_score": 0.0107533382272476
+    },
+    "emotion": [],
+    "fine": [
+      {
+        "label": "neutral",
+        "display": "Neutral",
+        "score": 0.9269694089889526
+      },
+      {
+        "label": "approval",
+        "display": "Approval",
+        "score": 0.028684401884675026
+      }
+    ]
+  },
+  {
+    "text": "",
+    "intent": {
+      "suggested": null,
+      "reason": "Enter a text message.",
+      "mode": "balanced",
+      "evidence_score": null,
+      "candidate": null,
+      "models": {},
+      "scope_score": null
+    },
+    "emotion": [],
+    "fine": []
+  },
+  {
+    "text": "Oh fantastic, another broken appliance. Just what I needed.",
+    "intent": {
+      "suggested": null,
+      "reason": "Outside supported banking scope.",
+      "mode": "balanced",
+      "evidence_score": null,
+      "candidate": null,
+      "models": {
+        "mlp": {
+          "label": "pin_blocked",
+          "score": 0.1521996259689331
+        },
+        "cnn": {
+          "label": "contactless_not_working",
+          "score": 0.38807404041290283
+        }
+      },
+      "scope_score": 0.0429248865651418
+    },
+    "emotion": [
+      {
+        "label": "joy",
+        "display": "Joy / positive emotion"
+      }
+    ],
+    "fine": [
+      {
+        "label": "admiration",
+        "display": "Admiration",
+        "score": 0.9083403944969177
+      },
+      {
+        "label": "approval",
+        "display": "Approval",
+        "score": 0.1445188820362091
+      }
+    ]
+  }
+]

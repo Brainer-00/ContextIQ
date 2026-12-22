@@ -1,0 +1,455 @@
+{
+  "labels": [
+    "anger",
+    "disgust",
+    "fear",
+    "joy",
+    "neutral",
+    "sadness",
+    "surprise"
+  ],
+  "method": "fine_union",
+  "thresholds": [
+    0.8500000000000003,
+    0.8250000000000003,
+    0.7250000000000003,
+    0.7000000000000003,
+    0.9500000000000004,
+    0.8750000000000003,
+    0.9000000000000004
+  ],
+  "asset_sha256": {
+    "emotion.onnx": "0c1981c5b479674747911c8e2228f0c4ec90bf47bf66e830f7d4fc62be082958",
+    "emotion_tokenizer.json": "90e2336a1cdacffe5d4328ab323aa9e5c33889026e4e4881323bebdeeb0e179d",
+    "basic.onnx": "bb7779bc1a2c8019e52446219c00ac183432298578bb240ac241653559be16a4",
+    "basic_tokenizer.json": "4638eb0eae8b1e4dfd58155f9b2a798253ef06da7776a76d295e5c033f429f5a"
+  },
+  "validation": {
+    "total": 5426,
+    "coverage": 0.3977147069664578,
+    "suggested_messages": 2158,
+    "correct_labels": 1945,
+    "wrong_labels": 213,
+    "label_predictions": 2158,
+    "precision": 0.9012974976830399,
+    "recall": 0.32865833051706655,
+    "macro_recall": 0.20840395351034174,
+    "micro_f1": 0.4816740960871719,
+    "macro_f1": 0.2923511292268643,
+    "raw_top1_hit": 0.7279764098783634,
+    "wrong_messages": 213,
+    "all_suggestions_correct_messages": 1945,
+    "per_family": {
+      "anger": {
+        "known": 717,
+        "accepted": 25,
+        "correct": 23
+      },
+      "disgust": {
+        "known": 97,
+        "accepted": 11,
+        "correct": 10
+      },
+      "fear": {
+        "known": 105,
+        "accepted": 34,
+        "correct": 31
+      },
+      "joy": {
+        "known": 2219,
+        "accepted": 1771,
+        "correct": 1594
+      },
+      "neutral": {
+        "known": 1766,
+        "accepted": 211,
+        "correct": 191
+      },
+      "sadness": {
+        "known": 390,
+        "accepted": 55,
+        "correct": 50
+      },
+      "surprise": {
+        "known": 624,
+        "accepted": 51,
+        "correct": 46
+      }
+    }
+  },
+  "development_options": {
+    "fine_max": {
+      "thresholds": [
+        0.8250000000000003,
+        0.8250000000000003,
+        0.7000000000000003,
+        0.6250000000000002,
+        0.9500000000000004,
+        0.8750000000000003,
+        0.9000000000000004
+      ],
+      "metrics": {
+        "total": 5426,
+        "coverage": 0.3724659049023222,
+        "suggested_messages": 2021,
+        "correct_labels": 1825,
+        "wrong_labels": 196,
+        "label_predictions": 2021,
+        "precision": 0.9030183077684315,
+        "recall": 0.3083812098681987,
+        "macro_recall": 0.1974410119498931,
+        "micro_f1": 0.45975563673006675,
+        "macro_f1": 0.27844261210299404,
+        "raw_top1_hit": 0.7239218577220788,
+        "wrong_messages": 196,
+        "all_suggestions_correct_messages": 1825,
+        "per_family": {
+          "anger": {
+            "known": 717,
+            "accepted": 21,
+            "correct": 19
+          },
+          "disgust": {
+            "known": 97,
+            "accepted": 11,
+            "correct": 10
+          },
+          "fear": {
+            "known": 105,
+            "accepted": 37,
+            "correct": 34
+          },
+          "joy": {
+            "known": 2219,
+            "accepted": 1663,
+            "correct": 1500
+          },
+          "neutral": {
+            "known": 1766,
+            "accepted": 211,
+            "correct": 191
+          },
+          "sadness": {
+            "known": 390,
+            "accepted": 35,
+            "correct": 32
+          },
+          "surprise": {
+            "known": 624,
+            "accepted": 43,
+            "correct": 39
+          }
+        }
+      }
+    },
+    "fine_union": {
+      "thresholds": [
+        0.8500000000000003,
+        0.8250000000000003,
+        0.7250000000000003,
+        0.7000000000000003,
+        0.9500000000000004,
+        0.8750000000000003,
+        0.9000000000000004
+      ],
+      "metrics": {
+        "total": 5426,
+        "coverage": 0.3977147069664578,
+        "suggested_messages": 2158,
+        "correct_labels": 1945,
+        "wrong_labels": 213,
+        "label_predictions": 2158,
+        "precision": 0.9012974976830399,
+        "recall": 0.32865833051706655,
+        "macro_recall": 0.20840395351034174,
+        "micro_f1": 0.4816740960871719,
+        "macro_f1": 0.2923511292268643,
+        "raw_top1_hit": 0.7279764098783634,
+        "wrong_messages": 213,
+        "all_suggestions_correct_messages": 1945,
+        "per_family": {
+          "anger": {
+            "known": 717,
+            "accepted": 25,
+            "correct": 23
+          },
+          "disgust": {
+            "known": 97,
+            "accepted": 11,
+            "correct": 10
+          },
+          "fear": {
+            "known": 105,
+            "accepted": 34,
+            "correct": 31
+          },
+          "joy": {
+            "known": 2219,
+            "accepted": 1771,
+            "correct": 1594
+          },
+          "neutral": {
+            "known": 1766,
+            "accepted": 211,
+            "correct": 191
+          },
+          "sadness": {
+            "known": 390,
+            "accepted": 55,
+            "correct": 50
+          },
+          "surprise": {
+            "known": 624,
+            "accepted": 51,
+            "correct": 46
+          }
+        }
+      }
+    },
+    "basic": {
+      "thresholds": [
+        1.01,
+        1.01,
+        1.01,
+        0.3750000000000001,
+        1.01,
+        1.01,
+        1.01
+      ],
+      "metrics": {
+        "total": 5426,
+        "coverage": 0.15978621452266864,
+        "suggested_messages": 867,
+        "correct_labels": 781,
+        "wrong_labels": 86,
+        "label_predictions": 867,
+        "precision": 0.9008073817762399,
+        "recall": 0.13197026022304834,
+        "macro_recall": 0.050280048928088586,
+        "micro_f1": 0.23021370670596905,
+        "macro_f1": 0.07230811961855384,
+        "raw_top1_hit": 0.4769627718392923,
+        "wrong_messages": 86,
+        "all_suggestions_correct_messages": 781,
+        "per_family": {
+          "anger": {
+            "known": 717,
+            "accepted": 0,
+            "correct": 0
+          },
+          "disgust": {
+            "known": 97,
+            "accepted": 0,
+            "correct": 0
+          },
+          "fear": {
+            "known": 105,
+            "accepted": 0,
+            "correct": 0
+          },
+          "joy": {
+            "known": 2219,
+            "accepted": 867,
+            "correct": 781
+          },
+          "neutral": {
+            "known": 1766,
+            "accepted": 0,
+            "correct": 0
+          },
+          "sadness": {
+            "known": 390,
+            "accepted": 0,
+            "correct": 0
+          },
+          "surprise": {
+            "known": 624,
+            "accepted": 0,
+            "correct": 0
+          }
+        }
+      }
+    },
+    "blend": {
+      "thresholds": [
+        0.7500000000000002,
+        1.01,
+        0.8000000000000003,
+        0.3750000000000001,
+        0.9500000000000004,
+        0.7250000000000003,
+        0.9000000000000004
+      ],
+      "metrics": {
+        "total": 5426,
+        "coverage": 0.353483228897899,
+        "suggested_messages": 1918,
+        "correct_labels": 1737,
+        "wrong_labels": 182,
+        "label_predictions": 1919,
+        "precision": 0.9051589369463262,
+        "recall": 0.2935113213923623,
+        "macro_recall": 0.18983452128235548,
+        "micro_f1": 0.44328186806175834,
+        "macro_f1": 0.2552368835656193,
+        "raw_top1_hit": 0.6594176188720973,
+        "wrong_messages": 182,
+        "all_suggestions_correct_messages": 1736,
+        "per_family": {
+          "anger": {
+            "known": 717,
+            "accepted": 34,
+            "correct": 32
+          },
+          "disgust": {
+            "known": 97,
+            "accepted": 0,
+            "correct": 0
+          },
+          "fear": {
+            "known": 105,
+            "accepted": 32,
+            "correct": 29
+          },
+          "joy": {
+            "known": 2219,
+            "accepted": 1695,
+            "correct": 1533
+          },
+          "neutral": {
+            "known": 1766,
+            "accepted": 21,
+            "correct": 19
+          },
+          "sadness": {
+            "known": 390,
+            "accepted": 124,
+            "correct": 112
+          },
+          "surprise": {
+            "known": 624,
+            "accepted": 13,
+            "correct": 12
+          }
+        }
+      }
+    },
+    "blend_union": {
+      "thresholds": [
+        0.7750000000000002,
+        1.01,
+        0.8000000000000003,
+        0.4250000000000001,
+        0.9500000000000004,
+        0.7500000000000002,
+        1.01
+      ],
+      "metrics": {
+        "total": 5426,
+        "coverage": 0.3448212311094729,
+        "suggested_messages": 1871,
+        "correct_labels": 1698,
+        "wrong_labels": 175,
+        "label_predictions": 1873,
+        "precision": 0.9065670048051254,
+        "recall": 0.2869212571814802,
+        "macro_recall": 0.19210996410633213,
+        "micro_f1": 0.4358875625721987,
+        "macro_f1": 0.2590118204193779,
+        "raw_top1_hit": 0.6737928492443789,
+        "wrong_messages": 175,
+        "all_suggestions_correct_messages": 1696,
+        "per_family": {
+          "anger": {
+            "known": 717,
+            "accepted": 49,
+            "correct": 45
+          },
+          "disgust": {
+            "known": 97,
+            "accepted": 0,
+            "correct": 0
+          },
+          "fear": {
+            "known": 105,
+            "accepted": 34,
+            "correct": 31
+          },
+          "joy": {
+            "known": 2219,
+            "accepted": 1636,
+            "correct": 1483
+          },
+          "neutral": {
+            "known": 1766,
+            "accepted": 21,
+            "correct": 19
+          },
+          "sadness": {
+            "known": 390,
+            "accepted": 133,
+            "correct": 120
+          },
+          "surprise": {
+            "known": 624,
+            "accepted": 0,
+            "correct": 0
+          }
+        }
+      }
+    }
+  },
+  "test": {
+    "total": 5427,
+    "coverage": 0.38382163257785146,
+    "suggested_messages": 2083,
+    "correct_labels": 1851,
+    "wrong_labels": 232,
+    "label_predictions": 2083,
+    "precision": 0.8886221795487278,
+    "recall": 0.3140481845945029,
+    "macro_recall": 0.21885628203492144,
+    "micro_f1": 0.4640842421963144,
+    "macro_f1": 0.2978522470313742,
+    "raw_top1_hit": 0.7215772986917266,
+    "wrong_messages": 232,
+    "all_suggestions_correct_messages": 1851,
+    "per_family": {
+      "anger": {
+        "known": 726,
+        "accepted": 27,
+        "correct": 19
+      },
+      "disgust": {
+        "known": 123,
+        "accepted": 14,
+        "correct": 13
+      },
+      "fear": {
+        "known": 98,
+        "accepted": 48,
+        "correct": 38
+      },
+      "joy": {
+        "known": 2104,
+        "accepted": 1680,
+        "correct": 1504
+      },
+      "neutral": {
+        "known": 1787,
+        "accepted": 213,
+        "correct": 190
+      },
+      "sadness": {
+        "known": 379,
+        "accepted": 57,
+        "correct": 54
+      },
+      "surprise": {
+        "known": 677,
+        "accepted": 44,
+        "correct": 33
+      }
+    }
+  }
+}

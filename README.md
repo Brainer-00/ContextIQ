@@ -2,7 +2,9 @@
 
 A supervised deep learning comparison of a multilayer perceptron (MLP) and a one-dimensional convolutional neural network (1D CNN) on DBpedia-14. Both classifiers predict one of 14 entity categories from a short English description. A separate consensus rule may withhold a suggestion when the models disagree or fail their validation-selected thresholds.
 
-**Experimental intent and sentiment candidate:** [V5 methodology](docs/v5.md) · [Measured V5 results](docs/v5-results.md). The V4 dashboard below remains unchanged.
+**V6 intent and emotion candidate (CLI):** [Methodology and setup](docs/v6.md) · [Measured V6 results](docs/v6-results.md). The dashboard remains on V4 until the candidate is approved.
+
+**Earlier intent and sentiment candidate:** [V5 methodology](docs/v5.md) · [Measured V5 results](docs/v5-results.md). The V4 dashboard below remains unchanged.
 
 ## Results
 

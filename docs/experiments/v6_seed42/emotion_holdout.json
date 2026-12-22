@@ -1,0 +1,290 @@
+{
+  "summary": {
+    "prior": {
+      "correct": 14,
+      "wrong": 2,
+      "reviewed": 8,
+      "unknown_reviewed": 2,
+      "total": 24,
+      "unknown_total": 2
+    },
+    "semantic": {
+      "correct": 12,
+      "wrong": 3,
+      "reviewed": 9,
+      "unknown_reviewed": 2,
+      "total": 24,
+      "unknown_total": 2
+    }
+  },
+  "cases": [
+    {
+      "text": "I am terrified they will take all my savings.",
+      "expected": [
+        "fear"
+      ],
+      "prior": [
+        "fear"
+      ],
+      "semantic": [
+        "fear"
+      ]
+    },
+    {
+      "text": "I cannot stop worrying about whether the money will reach her.",
+      "expected": [
+        "fear"
+      ],
+      "prior": [],
+      "semantic": []
+    },
+    {
+      "text": "I'm nervous about the results of my exam tomorrow.",
+      "expected": [
+        "fear"
+      ],
+      "prior": [
+        "fear"
+      ],
+      "semantic": [
+        "fear"
+      ]
+    },
+    {
+      "text": "I'm absolutely furious about being charged twice.",
+      "expected": [
+        "anger"
+      ],
+      "prior": [
+        "anger"
+      ],
+      "semantic": [
+        "anger"
+      ]
+    },
+    {
+      "text": "I have tried this three times and I am getting really frustrated.",
+      "expected": [
+        "anger"
+      ],
+      "prior": [
+        "anger"
+      ],
+      "semantic": [
+        "anger"
+      ]
+    },
+    {
+      "text": "I am heartbroken that my friend is moving away.",
+      "expected": [
+        "sadness"
+      ],
+      "prior": [
+        "sadness"
+      ],
+      "semantic": [
+        "sadness"
+      ]
+    },
+    {
+      "text": "I'm disappointed that the replacement never arrived.",
+      "expected": [
+        "sadness"
+      ],
+      "prior": [
+        "sadness"
+      ],
+      "semantic": [
+        "sadness"
+      ]
+    },
+    {
+      "text": "I feel miserable today and cannot explain why.",
+      "expected": [
+        "sadness"
+      ],
+      "prior": [
+        "sadness"
+      ],
+      "semantic": [
+        "sadness"
+      ]
+    },
+    {
+      "text": "I'm relieved that the bank found the missing money.",
+      "expected": [
+        "joy"
+      ],
+      "prior": [
+        "joy"
+      ],
+      "semantic": [
+        "joy"
+      ]
+    },
+    {
+      "text": "I'm so proud of you for passing the test!",
+      "expected": [
+        "joy"
+      ],
+      "prior": [
+        "joy"
+      ],
+      "semantic": [
+        "joy"
+      ]
+    },
+    {
+      "text": "I'm over the moon that my payment went through.",
+      "expected": [
+        "joy"
+      ],
+      "prior": [],
+      "semantic": []
+    },
+    {
+      "text": "I was shocked by the unexpected result.",
+      "expected": [
+        "surprise"
+      ],
+      "prior": [
+        "surprise"
+      ],
+      "semantic": [
+        "surprise"
+      ]
+    },
+    {
+      "text": "What a surprise, I didn't expect you to be here!",
+      "expected": [
+        "surprise"
+      ],
+      "prior": [
+        "surprise"
+      ],
+      "semantic": []
+    },
+    {
+      "text": "The package was crawling with maggots. I feel sick looking at it.",
+      "expected": [
+        "disgust"
+      ],
+      "prior": [],
+      "semantic": []
+    },
+    {
+      "text": "I am disgusted by the spoiled food.",
+      "expected": [
+        "disgust"
+      ],
+      "prior": [],
+      "semantic": []
+    },
+    {
+      "text": "What time does the branch open on Tuesday?",
+      "expected": [
+        "neutral"
+      ],
+      "prior": [],
+      "semantic": []
+    },
+    {
+      "text": "My account number ends in 1234.",
+      "expected": [
+        "neutral"
+      ],
+      "prior": [
+        "neutral"
+      ],
+      "semantic": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "How do I request a replacement library card?",
+      "expected": [
+        "neutral"
+      ],
+      "prior": [],
+      "semantic": []
+    },
+    {
+      "text": "The transfer was made at noon on Monday.",
+      "expected": [
+        "neutral"
+      ],
+      "prior": [],
+      "semantic": [
+        "joy"
+      ]
+    },
+    {
+      "text": "I need to update my mailing address.",
+      "expected": [
+        "neutral"
+      ],
+      "prior": [],
+      "semantic": []
+    },
+    {
+      "text": "Perfect, the printer has jammed again. Wonderful.",
+      "expected": [
+        "anger"
+      ],
+      "prior": [
+        "joy"
+      ],
+      "semantic": [
+        "joy"
+      ]
+    },
+    {
+      "text": "Great, another unexpected fee. Exactly what I wanted.",
+      "expected": [
+        "anger"
+      ],
+      "prior": [
+        "joy"
+      ],
+      "semantic": [
+        "joy"
+      ]
+    },
+    {
+      "text": "I'm happy the exam is over but anxious about my grade.",
+      "expected": [
+        "joy",
+        "fear"
+      ],
+      "prior": [
+        "joy"
+      ],
+      "semantic": [
+        "joy"
+      ]
+    },
+    {
+      "text": "I'm sad that she's leaving, but I'm excited about her new job.",
+      "expected": [
+        "sadness",
+        "joy"
+      ],
+      "prior": [
+        "sadness"
+      ],
+      "semantic": []
+    },
+    {
+      "text": "",
+      "expected": null,
+      "prior": [],
+      "semantic": []
+    },
+    {
+      "text": "12345 !!!",
+      "expected": null,
+      "prior": [],
+      "semantic": []
+    }
+  ]
+}
