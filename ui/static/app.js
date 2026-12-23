@@ -1,14 +1,6 @@
 import {$, el, icon, pct, label, names, badge, bar, feeling, panel, request} from "./components.js";
 import {renderResearch} from "./research.js";
 
-const examples = [
-  ["Declined payment", "card", "My card payment was declined and I am worried."],
-  ["Missing transfer", "transfer", "My transfer went through but the recipient never received the money. I am really worried."],
-  ["ATM problem", "lock", "I am furious because the ATM swallowed my card."],
-  ["Refund received", "check", "Thank you, my refund finally arrived!"],
-  ["Change PIN", "hash", "How do I change my banking PIN?"],
-  ["Outside banking", "globe", "I lost my dog yesterday and I feel devastated."],
-];
 const message = $("#message"), form = $("#message-form"), button = $("#analyze-button");
 const results = $("#decision-results"), details = $("#emotion-details"), error = $("#form-error");
 const mode = () => $('input[name="mode"]:checked').value;
@@ -27,23 +19,27 @@ function reset() {
 }
 
 function updateCount() {
-  $("#word-count").textContent = message.value.length.toLocaleString() + " / 4,000 characters";
+  $("#character-count").textContent = message.value.length.toLocaleString() + " / 4,000 characters";
 }
-for (const [title, glyph, text] of examples) {
-  const example = el("button", "example", icon(glyph), el("span", "", title), icon("arrow"));
-  example.type = "button";
-  example.addEventListener("click", () => { reset(); message.value = text; updateCount(); message.focus(); });
-  $("#examples").append(example);
-}
+request("/assets/examples.json").then(examples => {
+  for (const {title, icon: glyph, message: text} of examples) {
+    const example = el("button", "example", icon(glyph), el("span", "", title), icon("arrow"));
+    example.type = "button";
+    example.addEventListener("click", () => { reset(); message.value = text; updateCount(); message.focus(); });
+    $("#examples").append(example);
+  }
+}).catch(() => {
+  $("#examples").replaceChildren(el("p", "muted small", "Examples unavailable. You can still enter your own message."));
+});
 message.addEventListener("input", () => { updateCount(); reset(); });
 $("#clear-message").addEventListener("click", () => { message.value = ""; updateCount(); reset(); message.focus(); });
 form.addEventListener("change", event => {
   if (event.target.name !== "mode") return;
   reset();
-  $("#mode-help").textContent = mode() === "strict" ? "Higher precision priority; more messages may need review." : "More coverage while withholding uncertain classifications.";
+  $("#mode-help").textContent = mode() === "strict" ? "More conservative intent and emotion decisions; review is more common." : "More coverage while withholding uncertain predictions.";
 });
 message.addEventListener("keydown", event => {
-  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); form.requestSubmit(); }
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); if (!button.disabled) form.requestSubmit(); }
 });
 
 function resultHeader(title, glyph, status) {
@@ -64,7 +60,7 @@ function scoreList(items, useFaces = false) {
 function show(data, selectedMode) {
   const intent = data.intent, emotion = data.emotion;
   const exact = intent.suggestion_level === "exact", topic = intent.suggestion_level === "topic";
-  const accepted = exact ? label(intent.suggested) : topic ? intent.topic : "No supported intent";
+  const accepted = exact ? label(intent.suggested) : topic ? intent.topic : "No intent suggested";
   const status = exact ? badge("Exact suggestion", "good", "check") : topic ? badge("Broader topic", "topic", "layers") : badge("Needs review", "warn", "alert");
   const models = Object.entries(intent.models || {}).map(([name, result]) => modelCard(name, result));
   const diagnostics = [];
@@ -77,13 +73,14 @@ function show(data, selectedMode) {
   const intentSection = el("section", "result-section", resultHeader("Banking intent", "card", status),
     el("h3", "result-title", accepted), el("p", "reason", intent.reason),
     models.length ? el("div", "model-grid", models) : null,
-    models.length ? el("p", "muted small", "Raw model candidates and scores, not final decisions.") : null,
+    models.length ? el("p", "muted small", "Top choices from each model, not verified intents.") : null,
     diagnostics.length ? el("div", "evidence", diagnostics) : null);
   const suggested = emotion.suggested || [];
   const emotionSection = el("section", "result-section",
     resultHeader("Emotion in text", "heart", suggested.length ? badge("Supported emotion", "good", "check") : badge("Needs review", "warn", "alert")),
-    el("h3", "result-title", suggested.length ? suggested.map(feeling) : "No supported emotion"),
-    el("p", "reason", emotion.reason));
+    el("h3", "result-title", suggested.length ? suggested.map(feeling) : "No emotion suggested"),
+    el("p", "reason", emotion.reason),
+    !suggested.length && emotion.scores?.length ? el("p", "muted small", "Review is not the same as Neutral.") : null);
   results.replaceChildren(intentSection, emotionSection);
   results.hidden = false;
   $("#empty-result").hidden = true;
@@ -103,6 +100,7 @@ function show(data, selectedMode) {
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
+  if (button.disabled) return;
   reset();
   const text = message.value.trim(), selectedMode = mode();
   if (!text) { error.textContent = "Enter a message to analyze."; error.hidden = false; message.focus(); return; }

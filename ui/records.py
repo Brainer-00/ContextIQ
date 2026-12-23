@@ -74,6 +74,5 @@ def experiment_data():
             k: v["support"]
             for k, v in read(final / "emotion_guard.json")["results"]["test"].items()
         },
-        "mixed": read(final / "mixed_emotion.json")["results"]["test"],
         "emotion_training": read(final / "emotion_final.json")["training_counts"],
     }

@@ -1,61 +1,72 @@
 # ContextIQ
 
-English customer-message classification: banking intent and expressed emotion.
+Banking intent and emotion classification from English customer messages. A deep learning course project comparing a multilayer perceptron (MLP) with a 1D CNN on the same Banking77 dataset.
 
-The deep learning experiment compares a multilayer perceptron (MLP) and a 1D convolutional neural network (CNN) trained independently on Banking77, using the same frozen MiniLM token features, class labels, and splits. An evidence-based inference policy can suggest an exact intent, a broader topic, or review. A separate multi-label emotion classifier works on English messages inside and outside banking.
+![Message analyzer with a failed-transfer prediction and an emotion review](docs/screenshots/analyzer.webp)
 
-| Banking77 official test (3,080 messages) | Accuracy | Macro F1 |
-| --- | ---: | ---: |
-| MLP | 91.01% | 90.97% |
-| 1D CNN | 92.14% | 92.11% |
+## Model comparison
 
-These are the raw neural-head results using single-message encoding. See [methodology](docs/methodology.md) and [evaluation](docs/results.md) for selective accuracy, coverage, unknown-input tests and limitations.
+Both heads use frozen MiniLM contextual token features (64 × 384), the same training split and 77 intent classes.
 
-## Setup and run
+| Model | Test accuracy | Macro F1 | Trainable parameters |
+| --- | ---: | ---: | ---: |
+| MLP | 91.01% | 90.97% | 111,693 |
+| 1D CNN | **92.14%** | **92.11%** | 108,493 |
 
-Use Python 3.12 or 3.13. From the repository root in PowerShell:
+Results are from 3,080 official Banking77 test messages, seed 42. The CNN performs slightly better on this experiment; it is not necessarily the better architecture for every text dataset.
+
+![Model comparison dashboard](docs/screenshots/model-comparison.webp)
+
+The dashboard also includes training curves, confusion matrices, per-class results, reliability checks and the model architecture.
+
+## How it works
+
+- **Intent:** MLP and CNN predictions are checked against retrieval, semantic verification and banking-scope evidence. The system suggests an exact intent, a broader topic, or review.
+- **Emotion:** Separate pretrained and trained evidence classifiers identify anger, disgust, fear/worry, joy, neutral, sadness or surprise. Multiple supported families can be returned.
+- **Decision modes:** Balanced favors coverage; strict prioritizes precision. Review means evidence is insufficient, not that the message is neutral or correctly classified. The app does not generate answers or execute banking actions.
+
+## Run locally
+
+Requirements: Python 3.12 or 3.13, the supplied seed-42 model archive, and internet access on the first run for pinned pretrained assets. No API key or GPU is required for inference.
+
+From the repository root in Windows PowerShell:
 
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt -r ui/requirements.txt
 ```
 
-Extract the existing **ContextIQ_v7_seed42.zip** into this repository, so `runs/v7_seed42/prior_intent.json` and `runs/v7_seed42/base/intent_cnn.keras` exist. The final backend uses the same verified weights; do not retrain or overwrite the archive. The first inference downloads pinned pretrained assets (about 314 MB); subsequent runs use the local cache. CPU inference needs no GPU or API key.
+Extract **ContextIQ_v7_seed42.zip** into the repository. The folder `runs/v7_seed42/` must contain `prior_intent.json`, `intent.json`, the emotion artifacts, and `base/intent_cnn.keras` / `base/intent_mlp.keras`. Keep the matching artifact bundle together; retraining is not required.
 
 ```powershell
-python -X utf8 -m contextiq.analyzer "My card payment was declined and I am worried."
-python -X utf8 -m contextiq.analyzer --mode strict "My card has disappeared."
-```
-
-Balanced mode improves coverage; strict mode prioritizes withholding uncertain exact labels. Raw candidates and scores are evidence, not verified facts. Review does not mean a prediction is correct. No generated answers or banking actions are involved.
-
-## Dashboard
-
-```powershell
-python -m pip install -r ui/requirements.txt
 python -X utf8 -m ui.app
 ```
 
-Open http://127.0.0.1:8000. The dashboard uses the same analyzer and saved weights as the CLI. Comparison charts show the archived seed-42 reference experiment.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The first inference may download approximately 314 MB of pretrained assets; subsequent runs use the local cache.
+
+CLI alternative:
+
+```powershell
+python -X utf8 -m contextiq.analyzer "My card payment was declined and I am scared."
+```
 
 ## Repository
 
-- `contextiq/` — active models, encoder, intent and emotion pipelines, input checks and inference policies.
-- `training/` — dataset preparation and reference training.
-- `validation/` — tests, benchmark suites and policy fitting.
-- `docs/` — methods and measured results, including machine-readable records.
-- `ui/` — local dashboard, API adapter and archived evaluation visualizations.
-- `runs/`, `.cache/` — local artifacts and downloads (not committed).
+| Directory | Purpose |
+| --- | --- |
+| `contextiq/` | Core inference, trained-head architecture, input and evidence checks |
+| `ui/` | Local dashboard, API, and evaluation visualizations |
+| `training/` | Dataset preparation and model training |
+| `validation/` | Unit tests, demonstration checks and benchmark scripts |
+| `docs/` | Methodology, evaluation records and screenshots |
 
-The former `contextiq.v7.predict` command remains supported as a compatibility wrapper. Earlier implementations are available in Git history, not active source.
+Local model artifacts (`runs/`) and pretrained downloads (`.cache/`) are ignored by Git.
 
-## Verify
+## Evaluation
 
-```powershell
-python -X utf8 -m unittest discover -s validation/tests -v
-python -X utf8 -m validation.v7_system --root runs/v7_seed42
-python -X utf8 -m validation.v7_stress --root runs/v7_seed42
-```
+The selective intent policy achieved 98.02% precision among accepted exact labels at 80.42% coverage in balanced mode, and 99.32% at 42.92% in strict mode on the archived policy-stage test. These figures differ from raw model accuracy. Unfamiliar, ambiguous, multi-request and implicit-emotion messages can still produce reviews or errors.
 
-The benchmarks write records in the local run directory. See the [validation notes](validation/README.md) before fitting or replacing any policy.
+See [methodology and dataset sources](docs/methodology.md), [full results and limitations](docs/results.md), [validation commands](validation/README.md) and [training instructions](training/README.md).
+
+Screenshots are from the tested local dashboard; final example wording and review labels may differ slightly.

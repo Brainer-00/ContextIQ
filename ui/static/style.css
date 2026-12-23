@@ -188,3 +188,7 @@ canvas{width:100%;max-width:430px;height:auto;aspect-ratio:1;image-rendering:pix
 .controls + .matrix-wrap{margin-top:14px}
 .result-section .reason:last-child{margin-bottom:0}
 .evidence-row strong{text-align:right;overflow-wrap:anywhere;min-width:0}
+
+.examples h3 + p{margin-top:4px}
+.class-results .table-wrap{max-height:400px;overscroll-behavior:contain}
+.class-results th{position:sticky;top:0;z-index:1}

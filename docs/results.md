@@ -2,6 +2,8 @@
 
 ## Banking intent
 
+![Actual training and validation curves](screenshots/training.webp)
+
 The original independently trained heads remain at **91.01% MLP** and **92.14% CNN** raw top-1 accuracy on 3,080 official Banking77 test messages. The following selective classification results measure the verifier and retrieval ranker, not raw neural accuracy. They are measured before the additional live clause and language guards.
 
 | Exact policy | Correct | Wrong | Review | Coverage | Accuracy among accepted |
@@ -52,24 +54,24 @@ The earlier unrestricted clause-based emotion rescue and the new strict intent r
 
 ## Software verification
 
-After the dashboard migration and package cleanup, all 28 unit tests passed. The real analyzer was exercised through the API on CPU, and both complete challenge and transformation stress suites reproduced the archived results. Windows GPU support is unnecessary; the updated dashboard should be smoke-tested on the presentation laptop.
+The final software verification passed 29 unit tests and 16 dashboard demonstration/regression checks. All 65 natural-challenge cases and 281 transformation-stress cases were rerun; both summaries exactly reproduced the archived final records. The dashboard uses the same weights and decision policies as the CLI. Demonstration checks are smoke tests, not an independent accuracy benchmark.
 
 Machine-readable results in [experiments/v7_seed42](experiments/v7_seed42) distinguish individual stages from complete inference. The dashboard reads the archived metrics separately from live analysis and displays the adopted strict policy rather than the rejected candidate.
 
-### Original integrated transformation stress suite (281 input messages)
+### Final integrated transformation stress suite (281 input messages)
 
 | Case group | Exact correct / rejected as expected | Incorrect accepted exact | Exact review | Correct topic / rejected as expected | Incorrect accepted topic |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Original held-out examples (77) | 62 | 1 | 14 | 70 | 0 |
-| Single character swaps (77) | 40 | 1 | 36 | 55 | 0 |
+| Single character swaps (77) | 43 | 1 | 33 | 58 | 0 |
 | Added worry expressions (77) | 61 | 1 | 15 | 68 | 0 |
 | Two independent requests (40) | 39 | 1 | 39 | 39 | 1 |
 | Other input (10) | 10 | 0 | 10 | 10 | 0 |
 
-In the worry-expression group, 52 correct fear/worry suggestions, 0 wrong emotion suggestions, and 25 review. These are controlled transformations of held-out banking examples; the expected emotion refers to the appended clause. They are not representative of all spontaneous emotional text.
+The original run before spelling recovery had 40 correct exact and 55 correct topic predictions on the character-swap group; the final dashboard shows the updated counts above. In the worry-expression group, 52 correct fear/worry suggestions, 0 wrong emotion suggestions, and 25 review. These are controlled transformations of held-out banking examples; the expected emotion refers to the appended clause. They are not representative of all spontaneous emotional text.
 
 
-## Final backend changes
+## Final inference safeguards
 
 The trained neural heads and pretrained checkpoints are unchanged. These additional evaluations measure conservative inference changes, not new raw model accuracy.
 
@@ -96,3 +98,7 @@ The composed test is synthetic; EmoWOZ only evaluates neutral versus emotional, 
 A separate 160-message controlled contrast test (80 mixed, 80 emotional plus neutral) produced 105 correct and seven wrong labels before the general mixed-emotion gate; after, 119 correct and seven wrong, with full label-set matches rising from 51 to 65. This is not a universal mixed-emotion guarantee, and the gate is restricted to the general balanced profile.
 
 On the final 65-case natural suite: 10/32 correct exact, zero wrong exact, 13/32 correct topics, zero wrong topic, 33/33 other inputs withheld for intent, 15/59 emotion suggestions with no incorrect family (14 exact sets), five wrong emotion cases and 39 reviews. All six invalid inputs were withheld by both branches. This demonstrates selective reliability, but limited exact coverage and meaningful remaining emotion errors. Do not claim near-perfect unfamiliar-message accuracy.
+
+## Dashboard review behavior
+
+Banking77 has refund-not-showing-up and request-refund classes, but no successful refund receipt class. A statement confirming a refund has arrived should not be forced into either missing-refund label. Similarly, a factual failed-transfer statement without expressed affect may receive no suggested emotion. Strict mode can abstain even when a human sees an explicit emotion, because the selected evidence threshold is not met. These cases are distinct from a verified Neutral prediction. The demo set includes both acceptance and review examples.

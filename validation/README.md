@@ -1,8 +1,9 @@
 # Validation
 
-Run these from the repository root with the reference artifact and installed requirements.
+Run these from the repository root with the reference artifact and installed requirements. Install `httpx` to include the optional dashboard API tests (`python -m pip install httpx`).
 
 - `python -m unittest discover -s validation/tests -v` — input, model roundtrip, policies, artifact mappings, and dashboard API contract tests.
+- `python -m validation.demo --root runs/v7_seed42` — actual dashboard examples in both modes plus reported edge cases; a smoke test, not a benchmark.
 - `python -m validation.v7_system --root runs/v7_seed42` — 65 independently authored cases for both branches.
 - `python -m validation.v7_stress --root runs/v7_seed42` — 281 controlled transforms including typos, appended emotions and multiple requests.
 - `python -m validation.final_spelling --root runs/v7_seed42` and `python -m validation.final_spelling_full` — incremental spelling recovery evaluation.

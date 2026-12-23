@@ -52,7 +52,7 @@ function matrixExplorer(data) {
     const j=Math.min(n-1,Math.max(0,Math.floor((event.clientX-rect.left)*n/rect.width)));
     caption.textContent=label(data.labels[i])+" → "+label(data.labels[j])+": "+data.models[select.value].confusion_matrix[i][j]+" of 40";
   });
-  select.addEventListener("change",draw);
+  select.addEventListener("change", () => { caption.textContent = "Hover over a cell to inspect actual and predicted labels."; draw(); });
   document.addEventListener("themechange",draw);
   draw();
   return el("div","",el("div","controls",select,el("span","muted small","77 × 77 · Stronger color indicates more examples")),el("div","matrix-wrap",el("div","",canvas,caption),mistakes));
@@ -79,7 +79,7 @@ function reliability(data) {
     panel("End-to-end challenge suite","clipboard",table(["Check","Total","Correct / rejected","Wrong","Review"],[
       ["Known exact intent",system.intent_known,system.intent_correct,system.intent_wrong,system.intent_review],
       ["Known banking topic",system.intent_known,system.topic_correct,system.topic_wrong,system.topic_review],
-      ["Outside banking",system.unknown_total,system.unknown_rejected,system.unknown_total-system.unknown_rejected,"—"],
+      ["Other inputs (including invalid)",system.unknown_total,system.unknown_rejected,system.unknown_total-system.unknown_rejected,"—"],
       ["Emotion",system.emotion_known,system.emotion_correct,system.emotion_wrong,system.emotion_review],
       ["Invalid input",system.invalid_total,system.invalid_rejected,system.invalid_total-system.invalid_rejected,"—"]
     ]),note("Small, deliberately difficult challenge suite. Review is a valid safe outcome, but does not demonstrate correct classification.")),
@@ -112,16 +112,15 @@ function training(data) {
       panel("Loss by epoch","line",modelLegend(),el("p","muted small","Solid = training · dashed = validation"),lineChart(data,"loss"))),
     panel("Training summary","clipboard",table(["Model","Epochs","Best validation loss epoch","Validation loss","Validation accuracy"],architectures.map(a=>{
       const h=data.models[a].history, best=h.val_loss.indexOf(Math.min(...h.val_loss));return [names[a],h.loss.length,best+1,h.val_loss[best].toFixed(4),pct(h.val_accuracy[best])];
-    })),note("The saved history is from the reference run. The neural heads were trained independently with Adam and sparse categorical cross-entropy.")),
-    panel("Common feature pipeline","network",el("p","muted","The frozen 64 × 384 MiniLM token features are identical for MLP and CNN. Only the heads learn during the comparison, making their held-out metrics directly comparable."))
+    })),note("Both heads were trained independently on identical frozen MiniLM features with Adam and sparse categorical cross-entropy. The curves show the saved reference run."))
   ];
 }
 function datasets(data) {
   const total=Object.values(data.splits).reduce((a,b)=>a+b,0);
   const search=el("input","");search.type="search";search.placeholder="Search intent classes";search.setAttribute("aria-label","Search intent classes");
   const select=el("select","");select.setAttribute("aria-label","Per-class model");for(const a of architectures){const option=el("option","",names[a]);option.value=a;select.append(option);}select.value="cnn";
-  const listing=el("div",""), count=el("span","muted small");
-  function filter(){const q=search.value.toLowerCase().trim();const rows=Object.entries(data.groups).flatMap(([group,classes])=>classes.map(key=>[key,group])).filter(([key,group])=>(label(key)+" "+group).toLowerCase().includes(q)).map(([key,group])=>{const r=data.models[select.value].per_class[key];return [label(key),group,pct(r.precision),pct(r.recall),pct(r["f1-score"]),num(r.support)];});count.textContent=rows.length+(rows.length===1?" class":" classes");listing.replaceChildren(rows.length?table(["Intent","Topic","Precision","Recall","F1","Support"],rows):el("p","muted","No matching classes."));}
+  const listing=el("div","class-results"), count=el("span","muted small");
+  function filter(){const q=search.value.toLowerCase().trim();const rows=Object.entries(data.groups).flatMap(([group,classes])=>classes.map(key=>[key,group])).filter(([key,group])=>(label(key)+" "+group).toLowerCase().includes(q)).map(([key,group])=>{const r=data.models[select.value].per_class[key];return [label(key),group,pct(r.precision),pct(r.recall),pct(r["f1-score"]),num(r.support)];});count.textContent=rows.length+(rows.length===1?" class":" classes");const grid=rows.length?table(["Intent","Topic","Precision","Recall","F1","Support"],rows):el("p","muted","No matching classes.");if(rows.length){grid.tabIndex=0;grid.setAttribute("role","region");grid.setAttribute("aria-label","Per-class test results");}listing.replaceChildren(grid);}
   search.addEventListener("input",filter);select.addEventListener("change",filter);filter();
   return [
     panel("Banking77","data",el("div","metric-grid",metric("Training",num(data.splits.train),"Includes training-only augmentation","data"),metric("Validation",num(data.splits.val),"Disjoint cleaned split","clipboard"),metric("Test",num(data.splits.test),"Official held-out split","target"),metric("Intent classes",num(data.labels.length),Object.keys(data.groups).length+" broader topics","layers")),

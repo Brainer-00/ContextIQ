@@ -1,0 +1,8 @@
+[
+  {"title": "Declined payment", "icon": "card", "message": "My card payment was declined and I am scared."},
+  {"title": "Missing transfer", "icon": "transfer", "message": "My transfer went through but the recipient never received the money. I am really worried."},
+  {"title": "ATM problem", "icon": "lock", "message": "I am furious because the ATM swallowed my card."},
+  {"title": "Missing refund", "icon": "check", "message": "I am frustrated because my refund still hasn't appeared in my bank account."},
+  {"title": "Change PIN", "icon": "hash", "message": "How do I change my banking PIN?"},
+  {"title": "Outside banking", "icon": "globe", "message": "I lost my dog yesterday and I feel devastated."}
+]

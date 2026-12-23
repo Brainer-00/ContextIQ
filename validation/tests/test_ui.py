@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,6 +40,7 @@ class UITests(unittest.TestCase):
             "contextiq-mark.svg",
             "research.js",
             "components.js",
+            "examples.json",
         ):
             self.assertEqual(self.client.get("/assets/" + asset).status_code, 200)
         self.assertEqual(
@@ -57,6 +59,18 @@ class UITests(unittest.TestCase):
             self.assertEqual(
                 self.client.post("/api/analyze", json=body).status_code, 422
             )
+
+    def test_examples_have_unique_titles_and_valid_messages(self):
+        from validation.demo import EXPECTED
+
+        response = self.client.get("/assets/examples.json")
+        self.assertEqual(response.status_code, 200)
+        examples = json.loads(response.content)
+        self.assertEqual(len(examples), len(EXPECTED))
+        self.assertEqual({e["title"] for e in examples}, set(EXPECTED))
+        for example in examples:
+            self.assertTrue(example["message"].strip())
+            self.assertLessEqual(len(example["message"]), 4000)
 
     def test_analysis_passes_mode_and_reuses_model(self):
         self.artifacts()
