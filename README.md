@@ -1,5 +1,7 @@
 # ContextIQ
 
+![ContextIQ — banking intent and emotion analysis](docs/assets/social-preview.png)
+
 Banking intent and emotion classification from English customer messages. A deep learning course project comparing a multilayer perceptron (MLP) with a 1D CNN on the same Banking77 dataset.
 
 ![Message analyzer with a failed-transfer prediction and an emotion review](docs/screenshots/analyzer.webp)
